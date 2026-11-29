@@ -5,7 +5,7 @@
 </p>
 
 **A Yamaha reface CP emulation**, one of the nine instruments in
-[PicoVintageSynthCollection](../../README.md).
+[PicoVintageSynthCollection](../../README_ORG.md).
 
 The [mda-EPiano](https://sourceforge.net/projects/mda-vst/) sound engine drives
 six classic electric-piano voices, processed through a re-creation of the
@@ -93,7 +93,7 @@ sets were cut for that size, attack untouched and the loop cycle held within
 1 dB of what it was (see [tools/cp_sampleprep](../../tools/cp_sampleprep/README.md#fitting-a-4-mb-flash)).
 There is no reduced variant because none is needed. Build it for such a board
 with `-DPICO_BOARD=pico2`; see
-[How much flash an instrument needs](../../README.md#how-much-flash-an-instrument-needs).
+[How much flash an instrument needs](../../README_ORG.md#how-much-flash-an-instrument-needs).
 
 ---
 
@@ -211,4 +211,4 @@ values shown on the current screen. Each value screen looks like this:
   glm-5.2).
 
 GNU General Public License v3, inherited from mda-EPiano. See
-[the licensing section of the root README](../../README.md#license).
+[the licensing section of the original README](../../README_ORG.md#license).

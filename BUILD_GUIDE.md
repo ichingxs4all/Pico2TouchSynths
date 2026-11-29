@@ -127,7 +127,7 @@ todbot's repository gives no assembly order. This one is a suggestion: lowest pa
 
 Why the jumper matters: the RP2350 has a hardware erratum (E9). A pin with its input switched on can hold itself at about 2 V against a weak pull-**down**, so a pad pulled to ground never reads correctly. With pull-**ups** it works. PicoFace needs the pull-ups, so JP1 closed. The four ports find out at boot which way the resistors pull.
 
-**Heat and clock.** The PicoFace instruments run the RP2350 at 444 MHz (480 MHz for RD) at a core voltage of 1.60 V. That is far above its rated 150 MHz and 1.10 V, so run it at your own risk. Not every RP2350 board reaches it; a Raspberry Pi Pico 2 is listed as known good in the [README](README.md#hardware). The four ports run at 250 MHz. In the photo the heatsink is on the Pico 2 W's radio module. The chip that gets overclocked is the RP2350, the square black one with the raspberry on it, so a heatsink is more useful there.
+**Heat and clock.** The PicoFace instruments run the RP2350 at 444 MHz (480 MHz for RD) at a core voltage of 1.60 V. That is far above its rated 150 MHz and 1.10 V, so run it at your own risk. Not every RP2350 board reaches it; a Raspberry Pi Pico 2 is listed as known good in the [original README](README_ORG.md#hardware). The four ports run at 250 MHz. In the photo the heatsink is on the Pico 2 W's radio module. The chip that gets overclocked is the RP2350, the square black one with the raspberry on it, so a heatsink is more useful there.
 
 ## 4. Building the firmware
 
@@ -454,11 +454,11 @@ Authors and licences are taken from the READMEs and licence files in this folder
 
 4. **setBfree** / OpenB3 / BeatrixCPP, the concepts behind YC. AGPL-3.0 upstream; no code of it is used. <https://github.com/pantherb/setBfree>
 5. **mda-EPiano**, the engine of CP. GPL-3.0-or-later. <https://sourceforge.net/projects/mda-vst/>
-6. **RDX-Reface-DX-emu**, the project the engine of DX was ported from. The README states no licence for it ("see that project"). <https://github.com/copych/RDX-Reface-DX-emu>
+6. **RDX-Reface-DX-emu**, the project the engine of DX was ported from. The original README states no licence for it ("see that project"). <https://github.com/copych/RDX-Reface-DX-emu>
 7. **junox**, patches and parameter scaling of J6. GPL-3.0. <https://github.com/dzannotti/junox>
 8. **Juno60**, measurements used by J6. MIT. <https://github.com/pendragon-andyh/Juno60>
 9. **BelaMiniMoogEmulation**, the ladder filter of MD (Aaron Krajeski's variant of the Huovilainen model). Stated by its author to be under no copyright. <https://github.com/lbros96/BelaMiniMoogEmulation>
-10. **moogvst**, the block structure of MD. The README states no licence for it. <https://github.com/grimtraveller/moogvst>
+10. **moogvst**, the block structure of MD. The original README states no licence for it. <https://github.com/grimtraveller/moogvst>
 11. **string-machine**, Jean-Pierre Cimalando, the DSP models of SM, which build on a model by Peter Whiting. Boost Software License 1.0. <https://github.com/jpcima/string-machine>
 12. **OB-Xf**, the engine of OB. GPL-3.0-or-later (`instruments/PicoFaceOB/LICENSE`). <https://github.com/surge-synthesizer/OB-Xf>
 13. **Mellotron M400S recordings** by Taijiguy, used by MT, cut and thinned. CC BY 4.0. <https://creativecommons.org/licenses/by/4.0/>
@@ -492,6 +492,6 @@ The Pico 2 W panel ports of these four firmwares (`pico2w-panel/` in each) are b
 
 ### This folder's documents
 
-31. [README.md](README.md), [docs/PICO_TEST_SYNTH.md](docs/PICO_TEST_SYNTH.md), [docs/ROM_REGION.md](docs/ROM_REGION.md), [installer/README.md](installer/README.md) and [ports/README.md](ports/README.md).
+31. [README_ORG.md](README_ORG.md), [docs/PICO_TEST_SYNTH.md](docs/PICO_TEST_SYNTH.md), [docs/ROM_REGION.md](docs/ROM_REGION.md), [installer/README.md](installer/README.md) and [ports/README.md](ports/README.md).
 
 Yamaha, Roland, Korg, Moog, ARP, Oberheim, Sequential, Mellotron, M-VAVE and the other names are trademarks of their owners, used only to say what each instrument is modelled on.

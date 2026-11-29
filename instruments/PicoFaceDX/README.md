@@ -5,7 +5,7 @@
 </p>
 
 A Yamaha reface DX FM synth clone, one of the nine instruments in
-[PicoVintageSynthCollection](../../README.md). Four operators, twelve
+[PicoVintageSynthCollection](../../README_ORG.md). Four operators, twelve
 algorithms, two effect slots.
 
 ## Features
@@ -343,4 +343,4 @@ project conventions.
 
 ## License
 
-GPLv3. See [the licensing section of the root README](../../README.md#license).
+GPLv3. See [the licensing section of the original README](../../README_ORG.md#license).

@@ -1,7 +1,7 @@
 # PicoFaceMD — Moog Minimoog Model D
 
 An emulation of the Moog Minimoog Model D, one of the nine instruments in
-[PicoVintageSynthCollection](../../README.md).
+[PicoVintageSynthCollection](../../README_ORG.md).
 
 **Status:** running firmware for the RP2350, plus a macOS host test that
 compiles the identical engine sources.
@@ -1117,4 +1117,4 @@ to be confirmed by the `P` value in the display footer on the device.
 GPL v3. The ladder filter model is adapted from
 [BelaMiniMoogEmulation](https://github.com/lbros96/BelaMiniMoogEmulation),
 which its author has stated is under no copyright. See
-[the licensing section of the root README](../../README.md#license).
+[the licensing section of the original README](../../README_ORG.md#license).

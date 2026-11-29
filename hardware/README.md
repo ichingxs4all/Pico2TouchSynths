@@ -242,7 +242,7 @@ Still needed:
   instruments in this collection run on. A **Waveshare RP2350-Plus** drops into
   the same sockets when 16 MB of flash is wanted — same 21 x 51 mm outline, same
   40 pins. Which one goes in is a firmware build setting, not a board question;
-  see the flash-size note in the [top-level README](../README.md). The one place
+  see the flash-size note in the [top-level README](../README_ORG.md). The one place
   the difference does reach the board is BOOT, below.
 - **Everything the board assumes about the module is checked against
   [the Pico 2 datasheet](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf)**,

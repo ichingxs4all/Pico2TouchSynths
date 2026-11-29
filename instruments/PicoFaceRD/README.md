@@ -10,7 +10,7 @@
 </p>
 
 A Roland **MKS-20 / MK-80** ("S/A synthesis") digital piano clone, one of the
-ten instruments in [PicoVintageSynthCollection](../../README.md). Instead of emulating the original hardware cycle-exactly at runtime, it plays a **descriptor-driven re-implementation** of the S/A engine: the original firmware's voice programming was captured note-by-note on a host-side reference emulator, distilled into compact per-note descriptors, and is replayed on-device with chip-exact envelope arithmetic. The result is validated against the reference emulator with a cross-correlation matrix of 1920 cells (median r = 0.9997).
+ten instruments in [PicoVintageSynthCollection](../../README_ORG.md). Instead of emulating the original hardware cycle-exactly at runtime, it plays a **descriptor-driven re-implementation** of the S/A engine: the original firmware's voice programming was captured note-by-note on a host-side reference emulator, distilled into compact per-note descriptors, and is replayed on-device with chip-exact envelope arithmetic. The result is validated against the reference emulator with a cross-correlation matrix of 1920 cells (median r = 0.9997).
 
 Like PicoFaceJV and PicoFaceD5 this instrument **needs a local ROM set** and is
 therefore not in the release binaries. Without one the configure step skips it
@@ -203,7 +203,7 @@ The image is **2.56 MB** and fits a 4 MB board such as a base Pico 2. It was
 5.15 MB until the packs stopped storing four velocity layers of every note and
 started storing the parameter ROM's corners instead. An oversized `.uf2` stops
 copying without saying why. See
-[How much flash an instrument needs](../../README.md#how-much-flash-an-instrument-needs).
+[How much flash an instrument needs](../../README_ORG.md#how-much-flash-an-instrument-needs).
 
 ## User interface
 
@@ -542,4 +542,4 @@ cosmetic.
 
 ## License
 
-GPL-3.0. See [the licensing section of the root README](../../README.md#license).
+GPL-3.0. See [the licensing section of the original README](../../README_ORG.md#license).

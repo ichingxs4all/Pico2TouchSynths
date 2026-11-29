@@ -12,7 +12,7 @@ flash size), how MIDI reaches it (USB or DIN, and from which host OS), and the
 version from the splash screen or the release you flashed.
 
 Before reporting "boots, but no sound" or "unstable at 300 MHz", read the
-*Hardware* section of the [README](README.md): the board has to feed the core
+*Hardware* section of the [README](README_ORG.md): the board has to feed the core
 from the RP2350's own regulator, and some boards route I2S to other pins.
 
 Security issues go through [SECURITY.md](SECURITY.md), not a public issue.

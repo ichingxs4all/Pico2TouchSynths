@@ -6,7 +6,7 @@
 
 
 An emulation of the ARP Solina String Ensemble, one of the nine instruments in
-[PicoVintageSynthCollection](../../README.md).
+[PicoVintageSynthCollection](../../README_ORG.md).
 
 **Status:** running firmware for the RP2350, plus a macOS host test that
 compiles the identical engine sources.
@@ -348,4 +348,4 @@ only 49 gates too.
 GPL v3. The DSP models adapted from
 [string-machine](https://github.com/jpcima/string-machine) are under the
 Boost Software License 1.0. See
-[the licensing section of the root README](../../README.md#license).
+[the licensing section of the original README](../../README_ORG.md#license).

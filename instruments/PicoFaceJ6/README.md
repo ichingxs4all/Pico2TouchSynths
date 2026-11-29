@@ -1,7 +1,7 @@
 # PicoFaceJ6 — Roland Juno-60
 
 An emulation of the Roland Juno-60, one of the nine instruments in
-[PicoVintageSynthCollection](../../README.md).
+[PicoVintageSynthCollection](../../README_ORG.md).
 
 **Status:** running firmware for the RP2350, plus a macOS host test that
 compiles the identical engine sources. Six voices, 48 factory sounds and 56
@@ -645,4 +645,4 @@ GPL v3. The patch table and parts of the parameter scaling are adapted from
 [junox](https://github.com/dzannotti/junox), also GPL v3. The measurements that
 the envelope, chorus and high-pass values rest on come from
 [Juno60](https://github.com/pendragon-andyh/Juno60), MIT. See
-[the licensing section of the root README](../../README.md#license).
+[the licensing section of the original README](../../README_ORG.md#license).

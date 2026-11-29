@@ -1,7 +1,7 @@
 # PicoFaceOB
 
 An Oberheim OB-X emulation, one of the nine instruments in
-[PicoVintageSynthCollection](../../README.md). The sound generation is a port of
+[PicoVintageSynthCollection](../../README_ORG.md). The sound generation is a port of
 **OB-Xf** (https://github.com/surge-synthesizer/OB-Xf), the successor of OB-Xd.
 
 ## License
@@ -21,7 +21,7 @@ copyright header unchanged. Every ported file additionally has a
 This instrument keeps a copy of the licence text of its own, next to the
 upstream files it applies to; the root `LICENSE` says the same thing for the
 repository. For the per-instrument upstreams see
-[the licensing section of the root README](../../README.md#license).
+[the licensing section of the original README](../../README_ORG.md#license).
 
 ## What is ported
 
