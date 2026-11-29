@@ -1,0 +1,8 @@
+{
+  "comment": "Where each instrument's ROM data lives in flash. Read by cmake/PicoFaceRomRegion.cmake (firmware) and make_rom_uf2.py (ROM images); offsets are from the start of flash, and the 4 and 16 MB maps are separate because JV, RD and M1 only coexist on 16 MB. 'version' is the layout version of the instrument's data: bump it when the firmware could no longer read an image built before.",
+  "D5": { "version": 1, "4": { "base": 524288,  "size": 786432  }, "16": { "base": 524288,  "size": 786432  } },
+  "CM": { "version": 1, "4": { "base": 1310720, "size": 1179648 }, "16": { "base": 1310720, "size": 1179648 } },
+  "RD": { "version": 1, "4": { "base": 524288,  "size": 3604480 }, "16": { "base": 2621440, "size": 5767168 } },
+  "JV": { "version": 1, "4": { "base": 262144,  "size": 3923968 }, "16": { "base": 8388608, "size": 4718592 } },
+  "M1": { "version": 1, "4": { "base": 524288, "size": 3604480 }, "16": { "base": 2621440, "size": 4718592 } }
+}

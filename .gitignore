@@ -1,0 +1,104 @@
+build/
+build-*/
+build_host/
+build_variants/
+cmake-build-*/
+compile_commands.json
+.cache/
+.vscode/
+.idea/
+.DS_Store
+
+# build outputs, never committed
+*.uf2
+*.elf
+*.bin
+*.elf.map
+*.dis
+*.hex
+__pycache__/
+
+# host test binaries and rendered WAVs (tools/host_tests/README.md). The first
+# pattern matches directories as well as files, so harness sources living in a
+# directory named *_test would be dropped silently; the negation keeps them.
+tools/host_tests/**/*_test
+!tools/host_tests/**/*_test/
+tools/host_tests/cp/render
+tools/host_tests/mt/obj/
+tools/host_tests/mt/mt_ui_shots
+tools/host_tests/mt/out/
+tools/host_tests/**/*.wav
+
+# build_xip_probe.sh drops its host build of the RD engine here.
+tools/rd_extract/.xip_probe_build/
+
+# build_fx_taps.sh drops a hooked copy of the reference emulator's pcm.cpp and
+# the trace binary in here. Neither belongs in the repository: the emulator's
+# licence permits linking and running it, not redistribution.
+tools/jv_extract/.fx_taps_build/
+
+# rendered preview of the D5 demo. The .mid and its generator are tracked; the
+# audio is reproducible from them and would only bloat the history.
+tools/d5_midi/*.mp3
+tools/d5_midi/*.wav
+
+# local test material for tools/rd_midi. Named individually on purpose: the
+# other .mid files in that folder are tracked and belong to the repository.
+tools/rd_midi/DieTaenzerin.mid
+tools/rd_midi/DieTaenzerin_keys.mid
+
+# JV-880 ROM images and anything derived from them never enter the repository
+# (tools/jv_extract/README.md). Sweep CSVs and the built probe are local too.
+tools/jv_extract/roms/
+tools/jv_extract/*.bin
+tools/jv_extract/*.csv
+tools/jv_extract/jv_probe
+
+# PicoFaceJV needs a local JV-880 ROM set; it is not distributable.
+instruments/PicoFaceJV/roms/
+
+# PicoFaceD5 needs a local D-50 ROM set for the same reason.
+instruments/PicoFaceD5/roms/
+
+# PicoFaceRD the same: the MKS-20 / MK-80 sample ROMs, and the descriptor packs
+# captured from them, which are derived data and no more distributable than the
+# ROMs they come from.
+instruments/PicoFaceRD/roms/
+
+# PicoFaceCM: the CM-32L's control and PCM ROM.
+instruments/PicoFaceCM/roms/
+
+# PicoFaceM1: the M1's PCM, coefficient and OS ROMs and the factory preload
+# dump. None of it is distributable, and neither is anything converted from it.
+instruments/PicoFaceM1/roms/
+tools/m1_extract/out/
+
+# PicoFaceVS: optional files of the user's own - a Prophet VS OS ROM image,
+# Behringer Pro VS Mini firmware, SysEx banks. The instrument builds without
+# them; none of them is distributable.
+instruments/PicoFaceVS/roms/
+
+# Built by tools/cp_sampleprep/build_loop_finder.sh
+tools/cp_sampleprep/FindLoopPoints
+
+# d5_extract WAV renders
+tools/d5_extract/out/
+tools/host_tests/_out/
+tools/host_tests/cp/out/
+
+# PicoFaceM1 host renders (tools/host_tests/m1_engine_test)
+tools/host_tests/m1_engine_test/m1_render
+tools/host_tests/m1_engine_test/out/
+tools/host_tests/m1_engine_test/m1_ui_shots
+
+# Builds with ROM data linked in, for the owner's board only: never committed
+installer/rom_builds/
+*_with_ROM.uf2
+
+# Earlier states of the FM1-800 port, kept locally
+ports/FM1-800-0.12.5/pre-*-backup/
+
+# ROM images built by tools/rom_region/make_rom_uf2.py: ROM data, never committed
+rom_images/
+*_ROM.uf2
+tools/host_tests/rom_region/out/

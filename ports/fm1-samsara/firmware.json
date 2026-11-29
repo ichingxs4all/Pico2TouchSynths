@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "samsara",
+  "name": "SAMSARA",
+  "author": "Tomorrow's Man, from AMB-1 by Charles Vestal",
+  "license": "MPL-2.0",
+  "tagline": "An ambient piece for the FM-1 that never repeats and never stands still",
+  "description": "SAMSARA turns the M-VAVE FM-1 into a slow generative ambient piece that changes in tone, harmony and density over hours: a pad, soft bells, a gliding bass and a rare low ground that come and go like weather, through a tape echo and a wandering plate. Four pieces (Samsara, Maranasati, Anatta, Nirvana) and four knobs: Mood, Density, Drift, Space. It is a fork of Charles Vestal's AMB-1.",
+  "tags": ["ambient", "generative", "fm"],
+  "install": "https://github.com/tomorrowsman/fm1-samsara/releases",
+  "site": "https://github.com/tomorrowsman/fm1-samsara",
+  "source": "https://github.com/tomorrowsman/fm1-samsara",
+  "screenshot": "docs/img/screen-tide.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "screen-reader"]
+  },
+  "credits": "From AMB-1 by Charles Vestal. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+}

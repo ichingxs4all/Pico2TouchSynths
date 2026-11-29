@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PicoFace Installer</title>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Installs the .uf2 images in release/ onto a board in BOOTSEL mode.
+  Serve this folder with installer/serve.sh; see README.md here.
+  The synth drawings are original illustrations made for this page. The AMB-1
+  drawing is an abstract original too; it is not a portrait of anyone.
+-->
+<style>
+:root {
+  --bg: #f4f1ea;
+  --card: #fffdf8;
+  --ink: #1d1c1a;
+  --muted: #6b665d;
+  --line: #ddd6c8;
+  --accent: #c24a1c;
+  --accent-ink: #ffffff;
+  --ok: #2f7d43;
+  --warn: #a66300;
+  --err: #b3261e;
+  --thumb: #e9e4d8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161514;
+    --card: #211f1d;
+    --ink: #ece7de;
+    --muted: #a39d92;
+    --line: #36322d;
+    --accent: #e0683a;
+    --accent-ink: #1a0f0a;
+    --ok: #6cc584;
+    --warn: #e5a54b;
+    --err: #f2867d;
+    --thumb: #2a2724;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161514; --card: #211f1d; --ink: #ece7de; --muted: #a39d92; --line: #36322d;
+  --accent: #e0683a; --accent-ink: #1a0f0a; --ok: #6cc584; --warn: #e5a54b; --err: #f2867d; --thumb: #2a2724;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.lede { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+.panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 24px;
+}
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; padding-left: 34px; position: relative; }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+}
+.steps b { display: block; }
+.steps span { color: var(--muted); font-size: 14px; }
+.drive { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.drive .state { flex: 1 1 260px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 8px; vertical-align: 1px; }
+.dot.ok { background: var(--ok); }
+.dot.err { background: var(--err); }
+button, .btn {
+  font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+button.ghost, .btn.ghost { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.card.missing { opacity: 0.55; }
+.thumb { background: var(--thumb); aspect-ratio: 2 / 1; display: flex; align-items: center; justify-content: center; }
+.thumb svg { width: 100%; height: 100%; display: block; }
+.body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.name { font-weight: 700; font-size: 16px; }
+.orig { color: var(--muted); font-size: 14px; }
+.meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; margin-right: 6px; }
+.badge.warn { color: var(--warn); }
+.badge.rom { color: var(--muted); }
+.actions { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.msg { font-size: 13px; min-height: 1.5em; }
+.progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.progress[hidden] { display: none; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.15s linear; }
+.progress.ok > span { background: var(--ok); }
+.progress.err > span { background: var(--err); }
+.msg.ok { color: var(--ok); } .msg.err { color: var(--err); } .msg.warn { color: var(--warn); }
+dialog {
+  width: min(520px, calc(100vw - 32px)); background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+dialog h2 { font-size: 19px; margin: 0 0 4px; }
+dialog p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.file { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.file b { display: block; }
+.file .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.file .what { flex: 1 1 200px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.file .what.ok { color: var(--ok); } .file .what.err { color: var(--err); }
+.file input { display: none; }
+.note { color: var(--muted); font-size: 13px; margin-top: 28px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+@media (max-width: 520px) { h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>PicoFace Installer</h1>
+  <p class="lede">Put one of the instruments onto your board. Every image from <code>release/</code> is listed below.
+    Instruments marked <em>needs ROMs</em> ask for two files, the firmware and your own ROM image.
+    The drawings show the machine each instrument is modelled on.</p>
+
+  <section class="panel" aria-label="How it works">
+    <ol class="steps">
+      <li><b>Put the board in BOOTSEL</b><span>Hold the middle button and touch pads 1 and 2 for 2.5 s. Or hold BOOTSEL on the Pico while you plug in USB. A drive called <code>RP2350</code> appears.</span></li>
+      <li><b>Connect the drive</b><span>Click “Choose RP2350 drive” and pick that drive. Chrome and Edge only; other browsers get a download instead.</span></li>
+      <li><b>Install</b><span>Click Install on an instrument. The board restarts into it after a few seconds, and the drive disappears.</span></li>
+    </ol>
+  </section>
+
+  <section class="panel drive" aria-label="Board drive">
+    <div class="state" id="driveState"><span class="dot"></span>No drive chosen.</div>
+    <button id="pickDrive" type="button">Choose RP2350 drive</button>
+  </section>
+
+  <section class="grid" id="grid" aria-label="Instruments"></section>
+
+  <p class="note" id="footnote"></p>
+
+  <dialog id="romDialog" aria-labelledby="romTitle">
+    <h2 id="romTitle"></h2>
+    <p>This instrument is two files. The ROM image stays on your computer: the page joins it with the firmware here and writes both to the board at once.</p>
+    <div class="file">
+      <b>1. Synth firmware</b>
+      <div class="row"><span class="what" id="fwWhat" aria-live="polite"></span>
+        <button type="button" class="ghost" id="fwPick">Choose another…</button></div>
+      <input type="file" id="fwFile" accept=".uf2">
+    </div>
+    <div class="file">
+      <b>2. ROM image</b>
+      <div class="row"><span class="what" id="romWhat" aria-live="polite"></span>
+        <button type="button" class="ghost" id="romPick">Choose ROM image…</button></div>
+      <input type="file" id="romFile" accept=".uf2">
+    </div>
+    <p id="romHelp"></p>
+    <div class="actions">
+      <button type="button" id="romInstall">Install both</button>
+      <button type="button" class="ghost" id="romDownload">Download both as one file</button>
+      <button type="button" class="ghost" id="romFwOnly">Firmware only</button>
+      <button type="button" class="ghost" id="romCancel">Cancel</button>
+    </div>
+  </dialog>
+</main>
+
+<script src="rom_image.js"></script>
+<script>
+"use strict";
+
+// --- the instruments ----------------------------------------------------------
+// file: image name in release/. orig: the machine it is modelled on.
+// art: parameters for the drawing (see drawSynth). rom: the ROM image the
+// instrument plays from (layout.json of the ROM region build, 4 MB map). Its
+// firmware holds no ROM data and is in release/romfree/; the image is the
+// user's own file, chosen on this page and never served by it.
+const ROM = (file, id, variant, offset, size) =>
+  ({ file, id, variant, version: 1, base: 0x10000000 + offset, size });
+const INSTRUMENTS = [
+  { file: "PicoFaceCP.uf2", name: "PicoFace CP", orig: "Yamaha reface CP", kind: "Electric piano",
+    art: { type: "mini", body: "#b8322a", panel: "#2a2523", knobs: 6, toggles: 2, knobColor: "#e8e2d6" } },
+  { file: "PicoFaceDX.uf2", name: "PicoFace DX", orig: "Yamaha reface DX", kind: "FM synth",
+    art: { type: "mini", body: "#33363d", panel: "#1f2126", knobs: 0, display: "#6fb4ff", strips: 2, buttons: 8, knobColor: "#9aa3ad" } },
+  { file: "PicoFaceYC.uf2", name: "PicoFace YC", orig: "Yamaha reface YC", kind: "Combo organ",
+    art: { type: "mini", body: "#d9612b", panel: "#2b2420", drawbars: 9, knobs: 3, knobColor: "#efe6d6" } },
+  { file: "romfree/PicoFaceD5.uf2", name: "PicoFace D5", orig: "Roland D-50", kind: "LA synth", rom: ROM("PicoFaceD5_ROM.uf2", "D5", 0, 0x80000, 0xC0000),
+    art: { type: "keys", body: "#2c2d31", panel: "#3b3f47", display: "#9fd3b4", sliders: 4, sliderCap: "#d8d8d8", joystick: true, buttons: 16 } },
+  { file: "PicoFaceJ6.uf2", name: "PicoFace J6", orig: "Roland Juno-60", kind: "Polysynth",
+    art: { type: "keys", body: "#202020", panel: "#151515", stripe: ["#e2482b", "#f08a2b", "#f3c542"], sliders: 14, sliderCap: "#e9e9e9", buttons: 6 } },
+  { file: "PicoFaceMD.uf2", name: "PicoFace MD", orig: "Moog Minimoog Model D", kind: "Monosynth",
+    art: { type: "tilt", wood: "#8b5a30", panel: "#141414", knobRows: 3, knobCols: 8, knobColor: "#1c1c1c", knobRing: "#d9d2c3" } },
+  { file: "PicoFaceSM.uf2", name: "PicoFace SM", orig: "ARP Solina String Ensemble", kind: "String machine",
+    art: { type: "keys", body: "#6b4a33", panel: "#ece2c8", tabs: ["#d23b2d", "#e8e0cc", "#d23b2d", "#e8e0cc", "#2d6fb5", "#e8e0cc", "#2d6fb5"], knobs: 3, knobColor: "#2a2a2a" } },
+  { file: "PicoFaceOB.uf2", name: "PicoFace OB", orig: "Oberheim OB-X", kind: "Polysynth",
+    art: { type: "keys", body: "#1b1b1d", panel: "#26272b", stripe: ["#5aa9d6"], knobRows: 2, knobCols: 12, knobColor: "#d9d9d9", wood: "#6b4529" } },
+  { file: "PicoFaceVS.uf2", name: "PicoFace VS", orig: "Sequential Prophet VS", kind: "Vector synth",
+    art: { type: "keys", body: "#1a1a1a", panel: "#222", wood: "#7a4b2a", display: "#e9b44c", joystick: true, buttons: 20, knobs: 4, knobColor: "#cfcfcf" } },
+  { file: "romfree/PicoFaceM1.uf2", name: "PicoFace M1", orig: "Korg M1", kind: "Workstation", rom: ROM("PicoFaceM1_4MB_ROM.uf2", "M1", 1, 0x80000, 0x370000),
+    art: { type: "keys", body: "#3a3c40", panel: "#2c2e32", display: "#a6e0d0", displayWide: true, sliders: 2, sliderCap: "#bdbdbd", buttons: 18 } },
+  { file: "PicoFaceMT.uf2", name: "PicoFace MT", orig: "Mellotron", kind: "Tape keyboard",
+    art: { type: "cabinet", wood: "#8a5a33", panel: "#1e1a16", knobs: 3, knobColor: "#e6dcc8" } },
+  { file: "romfree/PicoFaceJV.uf2", name: "PicoFace JV", orig: "Roland JV-880", kind: "Sound module", rom: ROM("PicoFaceJV_4MB_ROM.uf2", "JV", 1, 0x40000, 0x3BE000),
+    art: { type: "rack", units: 1, body: "#2e3034", display: "#ff8a3d", buttons: 10, knobs: 2, knobColor: "#a4a8ad" } },
+  { file: "romfree/PicoFaceRD_MKS20.uf2", name: "PicoFace RD MKS-20", orig: "Roland MKS-20", kind: "Digital piano", rom: ROM("PicoFaceRD_MKS20_ROM.uf2", "RD", 1, 0x80000, 0x370000),
+    art: { type: "piano", body: "#1d1d1d", panel: "#2a2a2a", buttons: 10, display: "#ff6b4a" } },
+  { file: "romfree/PicoFaceRD_MK80.uf2", name: "PicoFace RD MK-80", orig: "Roland MK-80", kind: "Digital piano", rom: ROM("PicoFaceRD_MK80_ROM.uf2", "RD", 2, 0x80000, 0x370000),
+    art: { type: "piano", body: "#1d1d1d", panel: "#2a2a2a", buttons: 10, display: "#ff6b4a" } },
+  { file: "romfree/PicoFaceCM.uf2", name: "PicoFace CM", orig: "Roland CM-32L", kind: "Sound module", rom: ROM("PicoFaceCM_ROM.uf2", "CM", 0, 0x140000, 0x120000),
+    art: { type: "rack", units: 1, body: "#a6a8ab", display: "#9be37a", buttons: 4, knobs: 1, knobColor: "#4a4c50", short: true } },
+  // Not modelled on a machine, so desc and alt replace the "modelled on" line
+  // and the drawing's label. The drawing is an abstract original, not a portrait.
+  { file: "amb1.ino.uf2", name: "AMB-1", orig: "Brian Eno's ambient music", kind: "Ambient generator",
+    desc: "Ambient generator, in the spirit of Brian Eno's ambient music",
+    alt: "Abstract drawing of slow, overlapping tones over a dusk horizon",
+    art: { type: "ambient", sky: ["#1f2a44", "#6b4f7a", "#e59a6b"], tones: ["#ffd9a8", "#b9d7e8", "#e8b9d0", "#fff1c9"] } },
+  { file: "samsara.ino.uf2", name: "Samsara", orig: "the cycle of rebirth", kind: "Ambient generator",
+    desc: "Ambient generator: slow cycles that keep returning",
+    alt: "Abstract drawing of a glowing wheel of tones turning over a night sky",
+    art: { type: "samsara", sky: ["#14122b", "#3b2a5c", "#b0566a"], tones: ["#ffcf8a", "#f7a6b8", "#a9c8f0", "#c8f0d8"] } },
+  { file: "fm1800.ino.uf2", name: "FM1-800", orig: "Korg Poly-800", kind: "Polysynth",
+    art: { type: "keys", body: "#1c1c1e", panel: "#2a2b2f", display: "#ff5a3c", joystick: true, buttons: 16, sliders: 1, sliderCap: "#d8d8d8" } },
+  { file: "niagara.ino.uf2", name: "Niagara Drift", orig: "falling water", kind: "Drone synth",
+    desc: "Drone synth: two drones that breathe and drift, with scenes and gestures. A port of evanyerburgh's FM-1 firmware",
+    alt: "Abstract drawing of two bands of falling light meeting in mist",
+    art: { type: "niagara", sky: ["#2a0a1c", "#5a1030", "#1b0a33"], bands: ["#ffb04a", "#45e3d3"] } },
+];
+
+const FOUR_MB = 4 * 1024 * 1024;
+
+// --- drawings -------------------------------------------------------------------
+// Original, stylised front views: body, panel, controls, keys. No logos.
+function el(tag, attrs, parent) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function keyboard(svg, x, y, w, h, whites) {
+  const kw = w / whites;
+  el("rect", { x, y, width: w, height: h, fill: "#111", rx: 1 }, svg);
+  for (let i = 0; i < whites; i++)
+    el("rect", { x: x + i * kw + 0.4, y, width: kw - 0.8, height: h, fill: "#f7f5ef", rx: 0.8 }, svg);
+  // black keys: C# D#, F# G# A#
+  for (let i = 0; i < whites - 1; i++) {
+    const n = i % 7;
+    if (n === 2 || n === 6) continue;
+    el("rect", { x: x + (i + 1) * kw - kw * 0.3, y, width: kw * 0.6, height: h * 0.6, fill: "#161616", rx: 0.6 }, svg);
+  }
+}
+
+function knob(svg, cx, cy, r, color, ring) {
+  if (ring) el("circle", { cx, cy, r: r + 1.6, fill: ring }, svg);
+  el("circle", { cx, cy, r, fill: color }, svg);
+  el("line", { x1: cx, y1: cy, x2: cx, y2: cy - r * 0.8, stroke: ring ? "#d9d2c3" : "#00000088", "stroke-width": 1, "stroke-linecap": "round" }, svg);
+}
+
+function controls(svg, a, x, y, w, h) {
+  let cx = x + 6;
+  const midY = y + h / 2;
+  if (a.stripe) {
+    a.stripe.forEach((c, i) => el("rect", { x, y: y + i * 2.2, width: w, height: 1.8, fill: c }, svg));
+  }
+  if (a.display) {
+    const dw = a.displayWide ? Math.min(60, w * 0.3) : 30;
+    el("rect", { x: cx, y: midY - 6, width: dw, height: 12, rx: 1.5, fill: "#0c0f0e" }, svg);
+    el("rect", { x: cx + 2, y: midY - 4, width: dw - 4, height: 8, rx: 1, fill: a.display, opacity: 0.85 }, svg);
+    cx += dw + 8;
+  }
+  if (a.joystick) {
+    el("circle", { cx: cx + 6, cy: midY, r: 6, fill: "#0e0e0e" }, svg);
+    el("circle", { cx: cx + 6, cy: midY - 2, r: 3, fill: "#9a9a9a" }, svg);
+    cx += 18;
+  }
+  if (a.sliders) {
+    const step = 6;
+    for (let i = 0; i < a.sliders; i++) {
+      const sx = cx + i * step;
+      el("rect", { x: sx + 1.6, y: y + 4, width: 1.2, height: h - 8, fill: "#000" }, svg);
+      const pos = [0.35, 0.8, 0.15, 0.6, 0.45, 0.9, 0.25, 0.7, 0.05, 0.55, 0.4, 0.85, 0.2, 0.65][i % 14];
+      el("rect", { x: sx, y: y + 4 + pos * (h - 12), width: 4.4, height: 4, rx: 0.6, fill: a.sliderCap }, svg);
+    }
+    cx += a.sliders * step + 6;
+  }
+  if (a.drawbars) {
+    const cols = ["#7a3b22", "#7a3b22", "#f2ede2", "#f2ede2", "#111", "#f2ede2", "#111", "#111", "#f2ede2"];
+    for (let i = 0; i < a.drawbars; i++) {
+      const len = 6 + ((i * 5) % 9);
+      el("rect", { x: cx + i * 5.5, y: y + 3, width: 3.6, height: len, rx: 0.8, fill: cols[i % cols.length] }, svg);
+    }
+    cx += a.drawbars * 5.5 + 6;
+  }
+  if (a.tabs) {
+    a.tabs.forEach((c, i) => el("rect", { x: cx + i * 9, y: midY - 4, width: 7, height: 8, rx: 1, fill: c, stroke: "#00000033" }, svg));
+    cx += a.tabs.length * 9 + 6;
+  }
+  if (a.strips) {
+    for (let i = 0; i < a.strips; i++)
+      el("rect", { x: cx, y: y + 4 + i * 6, width: 28, height: 3, rx: 1.5, fill: "#4a4e57" }, svg);
+    cx += 34;
+  }
+  if (a.buttons) {
+    const cols = Math.ceil(a.buttons / 2);
+    const avail = Math.max(20, x + w - cx - 6 - (a.knobs ? a.knobs * 10 : 0));
+    const bw = Math.min(5, avail / cols - 1.2);
+    for (let i = 0; i < a.buttons; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      el("rect", { x: cx + col * (bw + 1.2), y: midY - 5 + row * 6, width: bw, height: 4, rx: 0.8, fill: "#5b5f66" }, svg);
+    }
+    cx += cols * (bw + 1.2) + 6;
+  }
+  if (a.knobs) {
+    const r = Math.min(4, h / 2 - 2);
+    for (let i = 0; i < a.knobs; i++) knob(svg, cx + r + i * (2 * r + 3.5), midY, r, a.knobColor);
+    cx += a.knobs * (2 * r + 3.5);
+  }
+  if (a.knobRows) {
+    const gx = w / (a.knobCols + 1), gy = h / (a.knobRows + 1);
+    const r = Math.min(gx, gy) * 0.32;
+    for (let rI = 0; rI < a.knobRows; rI++)
+      for (let c = 0; c < a.knobCols; c++)
+        knob(svg, x + gx * (c + 1), y + gy * (rI + 1), r, a.knobColor, a.knobRing);
+  }
+  if (a.toggles) {
+    for (let i = 0; i < a.toggles; i++) {
+      const tx = x + w - 14 - i * 10;
+      el("rect", { x: tx, y: midY - 5, width: 5, height: 10, rx: 2.5, fill: "#111" }, svg);
+      el("circle", { cx: tx + 2.5, cy: midY - 2.5, r: 2, fill: "#d8d0c0" }, svg);
+    }
+  }
+}
+
+function drawSynth(a) {
+  const svg = el("svg", { viewBox: "14 10 212 100", role: "img" });
+  const shadow = (x, y, w, h) => el("rect", { x: x + 2, y: y + 3, width: w, height: h, rx: 4, fill: "#00000022" }, svg);
+  const cheeks = (x, y, w, h, c) => {
+    el("rect", { x: x - 7, y, width: 7, height: h, rx: 2, fill: c }, svg);
+    el("rect", { x: x + w, y, width: 7, height: h, rx: 2, fill: c }, svg);
+  };
+
+  if (a.type === "rack") {
+    const w = a.short ? 150 : 196, h = 30 * a.units + 6, x = (240 - w) / 2, y = 60 - h / 2;
+    shadow(x - 8, y, w + 16, h);
+    el("rect", { x: x - 8, y, width: w + 16, height: h, rx: 2, fill: "#8d9095" }, svg);   // ears
+    el("circle", { cx: x - 4, cy: y + h / 2, r: 1.6, fill: "#555" }, svg);
+    el("circle", { cx: x + w + 4, cy: y + h / 2, r: 1.6, fill: "#555" }, svg);
+    el("rect", { x, y, width: w, height: h, rx: 2, fill: a.body }, svg);
+    controls(svg, a, x + 4, y + 4, w - 8, h - 8);
+    return svg;
+  }
+
+  if (a.type === "tilt") {               // Minimoog: wood case, panel tilted up
+    const x = 34, w = 172;
+    shadow(x - 8, 26, w + 16, 76);
+    cheeks(x, 26, w, 76, a.wood);
+    el("rect", { x, y: 26, width: w, height: 44, fill: a.panel }, svg);
+    el("rect", { x, y: 70, width: w, height: 8, fill: a.wood }, svg);
+    controls(svg, a, x + 4, 28, w - 8, 40);
+    el("rect", { x: x + 14, y: 80, width: 14, height: 20, rx: 2, fill: "#222" }, svg);   // wheels
+    el("rect", { x: x + 17, y: 84, width: 3, height: 12, rx: 1, fill: "#555" }, svg);
+    el("rect", { x: x + 22, y: 84, width: 3, height: 12, rx: 1, fill: "#555" }, svg);
+    keyboard(svg, x + 32, 80, w - 34, 20, 23);
+    return svg;
+  }
+
+  if (a.type === "ambient") {            // no machine: dusk sky, slow overlapping tones
+    const id = "amb" + Math.random().toString(36).slice(2, 8);
+    const defs = el("defs", {}, svg);
+    const sky = el("linearGradient", { id: id + "s", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    a.sky.forEach((c, i) => el("stop", { offset: i / (a.sky.length - 1), "stop-color": c }, sky));
+    const glow = el("radialGradient", { id: id + "g" }, defs);
+    el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.9 }, glow);
+    el("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }, glow);
+    el("filter", { id: id + "b", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs)
+      .appendChild(el("feGaussianBlur", { stdDeviation: 3 }));
+    el("rect", { x: 14, y: 10, width: 212, height: 100, fill: `url(#${id}s)` }, svg);
+    // tones: soft circles drifting across, each a held note
+    const t = [[58, 52, 26], [104, 44, 20], [142, 58, 30], [186, 46, 18], [80, 66, 14], [168, 70, 12]];
+    t.forEach(([cx, cy, r], i) => el("circle", {
+      cx, cy, r, fill: a.tones[i % a.tones.length], opacity: 0.32, filter: `url(#${id}b)`,
+      style: "mix-blend-mode: screen" }, svg));
+    el("circle", { cx: 120, cy: 78, r: 22, fill: `url(#${id}g)`, opacity: 0.55 }, svg);   // low sun
+    // horizon and still water
+    el("rect", { x: 14, y: 80, width: 212, height: 30, fill: "#141a2c", opacity: 0.85 }, svg);
+    for (let i = 0; i < 6; i++) {
+      const y = 84 + i * 4, w = 60 - i * 7;
+      el("rect", { x: 120 - w / 2, y, width: w, height: 0.8, rx: 0.4, fill: "#ffd9a8", opacity: 0.5 - i * 0.07 }, svg);
+    }
+    // loops of different lengths, as on a tape-loop system
+    [[0.7, 22], [1.1, 30], [0.5, 38]].forEach(([sw, y]) => el("path", {
+      d: `M 20 ${y} C 70 ${y - 6}, 170 ${y + 6}, 220 ${y}`, fill: "none",
+      stroke: "#ffffff", "stroke-width": sw, opacity: 0.18 }, svg));
+    return svg;
+  }
+
+  if (a.type === "niagara") {            // no machine: two drones falling side by side into mist
+    const id = "nia" + Math.random().toString(36).slice(2, 8);
+    const defs = el("defs", {}, svg);
+    const sky = el("linearGradient", { id: id + "s", x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+    a.sky.forEach((c, i) => el("stop", { offset: i / (a.sky.length - 1), "stop-color": c }, sky));
+    el("filter", { id: id + "b", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs)
+      .appendChild(el("feGaussianBlur", { stdDeviation: 5 }));
+    el("clipPath", { id: id + "c" }, defs)
+      .appendChild(el("rect", { x: 14, y: 10, width: 212, height: 100 }));
+    el("rect", { x: 14, y: 10, width: 212, height: 100, fill: `url(#${id}s)` }, svg);
+    const g = el("g", { "clip-path": `url(#${id}c)` }, svg);
+    // each drone: a sheaf of strands, bending as it falls and leaning toward the other
+    a.bands.forEach((color, d) => {
+      for (let i = 0; i < 13; i++) {
+        const x = (d ? 138 : 46) + i * 4.6, lean = d ? -14 : 14, sway = 5 * Math.sin(i * 0.9 + d * 2);
+        el("path", { d: `M ${x} 6 C ${x + sway} 40, ${x - sway} 62, ${x + lean} 114`, fill: "none",
+          stroke: color, "stroke-width": 0.5 + (i % 4) * 0.45, opacity: 0.22 + (i % 3) * 0.2 }, g);
+      }
+    });
+    // the mist where they land
+    [[70, 104, 26], [120, 108, 32], [170, 104, 26]].forEach(([cx, cy, r], i) => el("ellipse", {
+      cx, cy, rx: r * 1.5, ry: r * 0.5, fill: i === 1 ? "#ffffff" : a.bands[i >> 1], opacity: 0.4, filter: `url(#${id}b)` }, g));
+    return svg;
+  }
+
+  if (a.type === "samsara") {            // no machine: a wheel of tones that keeps turning
+    const id = "sam" + Math.random().toString(36).slice(2, 8);
+    const defs = el("defs", {}, svg);
+    const sky = el("linearGradient", { id: id + "s", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    a.sky.forEach((c, i) => el("stop", { offset: i / (a.sky.length - 1), "stop-color": c }, sky));
+    const glow = el("radialGradient", { id: id + "g" }, defs);
+    el("stop", { offset: 0, "stop-color": "#fff4dc", "stop-opacity": 0.95 }, glow);
+    el("stop", { offset: 1, "stop-color": "#fff4dc", "stop-opacity": 0 }, glow);
+    el("filter", { id: id + "b", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs)
+      .appendChild(el("feGaussianBlur", { stdDeviation: 2.4 }));
+    el("rect", { x: 14, y: 10, width: 212, height: 100, fill: `url(#${id}s)` }, svg);
+    // a few faint stars
+    [[30, 20], [52, 34], [200, 22], [212, 40], [178, 16], [40, 90], [204, 92], [70, 16]].forEach(([cx, cy], i) =>
+      el("circle", { cx, cy, r: 0.6 + (i % 3) * 0.25, fill: "#fff", opacity: 0.55 }, svg));
+    const cx = 120, cy = 60;
+    // orbits: three rings, each a cycle of a different length
+    [40, 30, 19].forEach((r, i) => el("circle", { cx, cy, r, fill: "none", stroke: "#ffffff",
+      "stroke-width": 0.6, opacity: 0.22 - i * 0.03, "stroke-dasharray": i === 1 ? "2 3" : null }, svg));
+    // eight soft tones spaced round the outer ring, like spokes of a wheel
+    for (let i = 0; i < 8; i++) {
+      const t = (i / 8) * 2 * Math.PI - Math.PI / 2;
+      el("line", { x1: cx, y1: cy, x2: cx + 40 * Math.cos(t), y2: cy + 40 * Math.sin(t),
+        stroke: "#ffffff", "stroke-width": 0.4, opacity: 0.12 }, svg);
+      el("circle", { cx: cx + 40 * Math.cos(t), cy: cy + 40 * Math.sin(t), r: 5 + (i % 3) * 2,
+        fill: a.tones[i % a.tones.length], opacity: 0.45, filter: `url(#${id}b)`, style: "mix-blend-mode: screen" }, svg);
+    }
+    // inner ring: three tones, offset, turning the other way
+    for (let i = 0; i < 3; i++) {
+      const t = (i / 3) * 2 * Math.PI + 0.5;
+      el("circle", { cx: cx + 19 * Math.cos(t), cy: cy + 19 * Math.sin(t), r: 4,
+        fill: a.tones[(i + 1) % a.tones.length], opacity: 0.5, filter: `url(#${id}b)` }, svg);
+    }
+    el("circle", { cx, cy, r: 14, fill: `url(#${id}g)` }, svg);    // the still centre
+    // an arrow-less arc hinting at the turn
+    el("path", { d: `M ${cx + 48} ${cy - 6} A 49 49 0 0 1 ${cx + 30} ${cy + 39}`, fill: "none",
+      stroke: "#ffcf8a", "stroke-width": 0.9, "stroke-linecap": "round", opacity: 0.45 }, svg);
+    return svg;
+  }
+
+  if (a.type === "cabinet") {            // Mellotron: tall wooden cabinet
+    const x = 52, w = 136;
+    shadow(x, 14, w, 92);
+    el("rect", { x, y: 14, width: w, height: 92, rx: 4, fill: a.wood }, svg);
+    el("rect", { x: x + 8, y: 20, width: w - 16, height: 22, rx: 2, fill: a.panel }, svg);
+    controls(svg, a, x + 10, 22, w - 20, 18);
+    el("rect", { x: x + 8, y: 46, width: w - 16, height: 4, fill: "#00000033" }, svg);
+    keyboard(svg, x + 8, 52, w - 16, 20, 21);
+    el("rect", { x: x + 10, y: 78, width: w - 20, height: 22, rx: 2, fill: "#00000022" }, svg);
+    return svg;
+  }
+
+  // Keyboards: "mini" (reface size), "keys" (full synth), "piano" (stage piano).
+  const mini = a.type === "mini", piano = a.type === "piano";
+  const w = mini ? 178 : piano ? 220 : 204, x = (240 - w) / 2;
+  const panelH = mini ? 26 : piano ? 16 : 34, keysH = mini ? 20 : 26;
+  const top = 60 - (panelH + keysH + 10) / 2;
+  const total = panelH + keysH + 10;
+  shadow(x, top, w, total);
+  if (a.wood) cheeks(x, top, w, total, a.wood);
+  el("rect", { x, y: top, width: w, height: total, rx: mini ? 6 : 3, fill: a.body }, svg);
+  el("rect", { x: x + 4, y: top + 4, width: w - 8, height: panelH, rx: 2, fill: a.panel }, svg);
+  controls(svg, a, x + 6, top + 5, w - 12, panelH - 2);
+  const whites = mini ? 22 : piano ? 36 : 29;
+  keyboard(svg, x + (mini ? 6 : 4), top + panelH + 7, w - (mini ? 12 : 8), keysH, whites);
+  return svg;
+}
+
+// --- release/ listing --------------------------------------------------------------
+// The page is served from its own folder (serve.sh), so release/ is the folder; Python's http.server lists it as HTML.
+const RELEASE = "release/";
+
+// rom_builds/ holds builds with ROM data linked in: local only, never committed.
+// An instrument without the ROM dialog (VS) uses its build there if there is one.
+const LOCAL = "rom_builds/";
+const urlOf = name => (name.startsWith(LOCAL) ? "" : RELEASE) + name.split("/").map(encodeURIComponent).join("/");
+
+async function listFolder(sub) {
+  try {
+    const r = await fetch(sub === LOCAL ? LOCAL : RELEASE + sub, { cache: "no-store" });
+    if (!r.ok) return null;
+    const html = await r.text(), names = [];
+    for (const m of html.matchAll(/href="([^"]+\.uf2)"/gi)) names.push(sub + decodeURIComponent(m[1]));
+    return names;
+  } catch (e) {
+    return null;
+  }
+}
+
+// serve.sh's server lists the folders. A web host may not; then every image the
+// page knows is asked for.
+async function listRelease() {
+  const top = await listFolder("");
+  if (top && top.length) return new Set([...top, ...((await listFolder("romfree/")) || []), ...((await listFolder(LOCAL)) || [])]);
+  const found = await Promise.all(INSTRUMENTS.map(async i => (await sizeOf(i.file)) != null ? i.file : null));
+  const names = found.filter(Boolean);
+  return names.length ? new Set(names) : null;
+}
+
+async function sizeOf(name) {
+  try {
+    const r = await fetch(urlOf(name), { method: "HEAD", cache: "no-store" });
+    if (!r.ok) return null;
+    const n = Number(r.headers.get("content-length"));
+    return Number.isFinite(n) ? n : null;
+  } catch (e) { return null; }
+}
+
+// --- the drive --------------------------------------------------------------------
+const canWrite = "showDirectoryPicker" in window;
+let drive = null;   // FileSystemDirectoryHandle of the RP2350 volume
+
+const driveState = document.getElementById("driveState");
+const pickBtn = document.getElementById("pickDrive");
+
+function setDrive(text, cls) {
+  driveState.innerHTML = "";
+  const d = document.createElement("span");
+  d.className = "dot" + (cls ? " " + cls : "");
+  driveState.append(d, text);
+}
+
+async function pickDrive() {
+  try {
+    const dir = await window.showDirectoryPicker({ id: "picoface-rp2350", mode: "readwrite" });
+    let info = "";
+    try { info = await (await (await dir.getFileHandle("INFO_UF2.TXT")).getFile()).text(); } catch (e) {}
+    if (!/UF2 Bootloader/i.test(info)) {
+      setDrive("That folder is not a board in BOOTSEL mode (no INFO_UF2.TXT). Pick the drive called RP2350.", "err");
+      drive = null; return false;
+    }
+    const board = (info.match(/Board-ID:\s*(\S+)/) || [])[1] || "board";
+    drive = dir;
+    setDrive(`Connected: ${dir.name} (${board}). Ready to install.`, "ok");
+    return true;
+  } catch (e) {
+    if (e.name !== "AbortError") setDrive("Could not open the drive: " + e.message, "err");
+    return false;
+  }
+}
+
+// Progress runs over both steps: loading the image from release/ is the first
+// 15 %, writing it to the drive the rest. The UF2 bootloader flashes each block
+// as it arrives, so the write progress is the real flashing progress.
+const CHUNK = 64 * 1024;
+
+function setProgress(bar, frac, cls) {
+  bar.hidden = false;
+  bar.className = "progress" + (cls ? " " + cls : "");
+  const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
+  bar.firstChild.style.width = pct + "%";
+  bar.setAttribute("aria-valuenow", String(pct));
+}
+
+async function fetchImage(item, onPart) {
+  let data;
+  const r = await fetch(urlOf(item.file), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const total = Number(r.headers.get("content-length")) || 0;
+  if (r.body && total) {
+    const reader = r.body.getReader();
+    data = new Uint8Array(total);
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (got + value.length > data.length) { const d = new Uint8Array(got + value.length); d.set(data.subarray(0, got)); data = d; }
+      data.set(value, got); got += value.length;
+      if (onPart) onPart(got / total);
+    }
+    data = data.subarray(0, got);
+  } else {
+    data = new Uint8Array(await r.arrayBuffer());
+  }
+  return data;
+}
+
+// ready: the bytes to write and their file name, when they are already here
+// (firmware and ROM image joined, or files of the user's own).
+async function install(item, msg, btn, bar, ready) {
+  if (!drive && !(await pickDrive())) { msg.textContent = "Choose the RP2350 drive first."; msg.className = "msg warn"; return; }
+  btn.disabled = true;
+  msg.className = "msg"; msg.textContent = "Loading image…";
+  setProgress(bar, 0);
+  let data;
+  try {
+    data = ready ? ready.data : await fetchImage(item, f => setProgress(bar, 0.15 * f));
+  } catch (e) {
+    setProgress(bar, 1, "err");
+    msg.className = "msg err"; msg.textContent = "Could not load the image: " + e.message; btn.disabled = false; return;
+  }
+  const mb = (data.length / 1048576).toFixed(1);
+  let written = 0;
+  const show = () => {
+    setProgress(bar, 0.15 + 0.85 * written / data.length);
+    msg.textContent = `Writing to the board… ${Math.round(100 * written / data.length)} % of ${mb} MB`;
+  };
+  show();
+  try {
+    const fh = await drive.getFileHandle(ready ? ready.name : item.file.split("/").pop(), { create: true });
+    const w = await fh.createWritable();
+    while (written < data.length) {
+      const end = Math.min(written + CHUNK, data.length);
+      await w.write(data.subarray(written, end));
+      written = end;
+      show();
+    }
+    await w.close();
+    done();
+  } catch (e) {
+    // The board restarts as soon as it has the last block, and the drive goes
+    // away under the browser while it is still writing or closing the file.
+    // Once the last chunk is on its way, that is the expected way to end.
+    if (written + CHUNK >= data.length) done();
+    else {
+      setProgress(bar, 0.15 + 0.85 * written / data.length, "err");
+      msg.className = "msg err"; msg.textContent = "Writing failed: " + e.message + ". Is the board still in BOOTSEL?";
+    }
+  }
+  btn.disabled = false;
+
+  function done() {
+    written = data.length;
+    setProgress(bar, 1, "ok");
+    msg.className = "msg ok";
+    msg.textContent = `Installed. The board restarts as ${item.name} in a few seconds.`
+      + (ready && ready.fwOnly ? " If its display asks for ROM data, install again with the ROM image." : "");
+    drive = null;
+    setDrive("The drive is gone because the board restarted. Put it back in BOOTSEL to install another.", "");
+  }
+}
+
+// --- firmware and ROM image -------------------------------------------------------
+const byId = id => document.getElementById(id);
+const romDialog = byId("romDialog");
+let ask = null;   // what the dialog is about: { item, msg, btn, bar, fw, rom }
+const chosenRom = new Map();   // the ROM images checked since the page was loaded
+
+const baseName = item => item.file.split("/").pop().replace(/\.uf2$/, "");
+
+function say(id, text, cls) {
+  byId(id).textContent = text;
+  byId(id).className = "what" + (cls ? " " + cls : "");
+}
+
+function refreshAsk() {
+  const both = !!(ask.fw && ask.rom);
+  byId("romInstall").disabled = !both || !canWrite;
+  byId("romDownload").disabled = !both;
+  byId("romFwOnly").disabled = !ask.fw;
+  byId("romFwOnly").textContent = canWrite ? "Firmware only" : "Download firmware only";
+}
+
+function takeFirmware(a, data, label) {
+  a.fw = null;
+  try {
+    a.fw = { data, ...RomImage.checkFirmware(data, a.item.rom) };
+    say("fwWhat", label, "ok");
+  } catch (e) { say("fwWhat", e.message, "err"); }
+  refreshAsk();
+}
+
+async function askBoth(item, have, msg, btn, bar) {
+  const a = ask = { item, msg, btn, bar, fw: null, rom: chosenRom.get(item.file) || null };
+  byId("romTitle").textContent = item.name;
+  byId("fwPick").textContent = have ? "Choose another…" : "Choose firmware…";
+  byId("romHelp").textContent = `The ROM image is called ${item.rom.file}. You build it once from your own ROM files with tools/rom_region/make_rom_uf2.py; it lands in installer/rom_images/. `
+    + "“Firmware only” is for a board that already has the ROM data.";
+  say("romWhat", a.rom ? `${item.rom.file}, checked` : "No file chosen.", a.rom ? "ok" : "");
+  say("fwWhat", have ? "Loading…" : "Not in release/. Choose the file yourself.", "");
+  refreshAsk();
+  romDialog.showModal();
+  if (!have) return;
+  try {
+    const data = await fetchImage(item);
+    if (ask === a && !a.fw) takeFirmware(a, data, `${baseName(item)}.uf2, from this page`);
+  } catch (e) {
+    if (ask === a) say("fwWhat", "Could not load it: " + e.message, "err");
+  }
+}
+
+byId("fwPick").addEventListener("click", () => byId("fwFile").click());
+byId("romPick").addEventListener("click", () => byId("romFile").click());
+byId("romCancel").addEventListener("click", () => romDialog.close());
+romDialog.addEventListener("close", () => { ask = null; });
+
+byId("fwFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0], a = ask;
+  if (!f || !a) return;
+  const data = new Uint8Array(await f.arrayBuffer());
+  ev.target.value = "";
+  if (ask === a) takeFirmware(a, data, f.name);
+});
+
+byId("romFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0], a = ask;
+  if (!f || !a) return;
+  const data = new Uint8Array(await f.arrayBuffer());
+  ev.target.value = "";
+  if (ask !== a) return;
+  a.rom = null;
+  chosenRom.delete(a.item.file);
+  try {
+    a.rom = RomImage.checkRom(data, a.item.rom);
+    chosenRom.set(a.item.file, a.rom);
+    say("romWhat", `${f.name}, checked`, "ok");
+  } catch (e) { say("romWhat", e.message, "err"); }
+  refreshAsk();
+});
+
+function save(data, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+byId("romInstall").addEventListener("click", () => {
+  const a = ask;
+  const ready = { data: RomImage.join(a.fw, a.rom), name: baseName(a.item) + "_with_ROM.uf2" };
+  romDialog.close();
+  install(a.item, a.msg, a.btn, a.bar, ready);
+});
+byId("romDownload").addEventListener("click", () => {
+  const a = ask, name = baseName(a.item) + "_with_ROM.uf2";
+  save(RomImage.join(a.fw, a.rom), name);
+  a.msg.className = "msg";
+  a.msg.textContent = `Saved ${name}. Drag it onto the RP2350 drive. It holds your ROM data, so do not pass it on.`;
+  romDialog.close();
+});
+byId("romFwOnly").addEventListener("click", () => {
+  const a = ask, ready = { data: a.fw.data, name: baseName(a.item) + ".uf2", fwOnly: true };
+  romDialog.close();
+  if (canWrite) install(a.item, a.msg, a.btn, a.bar, ready);
+  else save(ready.data, ready.name);
+});
+
+// --- the page ---------------------------------------------------------------------
+async function render() {
+  const grid = document.getElementById("grid");
+  const available = await listRelease();
+  const foot = document.getElementById("footnote");
+
+  if (!canWrite) {
+    pickBtn.disabled = true;
+    setDrive("This browser cannot write to the drive. Use Download, then drag the file onto the RP2350 drive (or open this page in Chrome or Edge).", "");
+  }
+  if (available === null) {
+    foot.textContent = "Could not read the release/ folder. Start the page with installer/serve.sh.";
+  } else {
+    foot.innerHTML = "Images come from <code>release/</code>. They are built for the board variant they were configured with; the pico_test_synth images need a board with that panel. Instruments marked <em>needs ROMs</em> play from a ROM image that you build from your own ROM files and choose here. It is read by this page in your browser and written to your board; it is not uploaded, and it is not part of the images.";
+  }
+
+  for (const item of INSTRUMENTS) {
+    if (!item.rom && available && available.has(LOCAL + item.file)) { item.file = LOCAL + item.file; item.local = true; }
+    const have = available ? available.has(item.file) : false;
+    const card = document.createElement("article");
+    card.className = "card" + (have || item.rom ? "" : " missing");
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    const svg = drawSynth(item.art);
+    svg.setAttribute("aria-label", item.alt || `Drawing of a ${item.orig}`);
+    thumb.appendChild(svg);
+
+    const body = document.createElement("div");
+    body.className = "body";
+    body.innerHTML = `<div class="name"></div><div class="orig"></div><div class="meta"></div>`;
+    body.querySelector(".name").textContent = item.name;
+    body.querySelector(".orig").textContent = item.desc || `${item.kind}, modelled on the ${item.orig}`;
+    const meta = body.querySelector(".meta");
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const msg = document.createElement("div");
+    msg.className = "msg";
+    msg.setAttribute("aria-live", "polite");
+    const bar = document.createElement("div");
+    bar.className = "progress"; bar.hidden = true;
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-label", `Installing ${item.name}`);
+    bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
+    bar.appendChild(document.createElement("span"));
+
+    if (item.rom) {
+      // Firmware and ROM image: the dialog asks for both, also when the firmware
+      // is not in release/ and has to be the user's own file.
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "Install…";
+      btn.addEventListener("click", () => askBoth(item, have, msg, btn, bar));
+      actions.append(btn);
+      meta.innerHTML = `<span class="badge rom">needs ROMs</span>firmware + ROM image`;
+    } else if (have) {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "Install";
+      btn.disabled = !canWrite;
+      btn.addEventListener("click", () => install(item, msg, btn, bar));
+      const dl = document.createElement("a");
+      dl.className = "btn ghost"; dl.textContent = "Download";
+      dl.href = urlOf(item.file); dl.download = baseName(item) + ".uf2";
+      actions.append(btn, dl);
+      sizeOf(item.file).then(n => {
+        if (n == null) return;
+        // A UF2 block carries 256 bytes of payload in 512 bytes of file.
+        const flash = n / 2;
+        const parts = [`${(flash / 1048576).toFixed(2)} MB of flash`];
+        if (item.local) parts.push("your own build with ROMs");
+        meta.textContent = parts.join(" · ");
+        if (flash > FOUR_MB) {
+          const b = document.createElement("span");
+          b.className = "badge warn"; b.textContent = "needs 16 MB";
+          b.title = "Larger than the 4 MB of a Pico 2. On a 4 MB board it flashes without error and never starts.";
+          meta.prepend(b);
+        }
+      });
+    } else {
+      meta.textContent = "not in release/";
+    }
+
+    body.append(actions, bar, msg);
+    card.append(thumb, body);
+    grid.appendChild(card);
+  }
+}
+
+pickBtn.addEventListener("click", pickDrive);
+render();
+</script>
+</body>
+</html>
