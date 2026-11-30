@@ -28,6 +28,14 @@ Writing straight to the drive needs the File System Access API, which means
 Chrome or Edge. In Safari and Firefox, use **Download** and drag the file onto
 the `RP2350` drive in Finder.
 
+## The desktop app
+
+The same page also comes as an app for macOS (Apple Silicon and Intel) and
+Windows, which needs no browser and no server and finds the `RP2350` drive by
+itself. Download it from the Releases page of this repository; how to open and
+use it is in section 6.1 of the [build guide](../BUILD_GUIDE.md#61-the-desktop-installer).
+Its source and how to build it are in [desktop/](desktop/README.md).
+
 ## What it shows
 
 There is one card for each of the fourteen instruments (two for the RD), plus **AMB-1**

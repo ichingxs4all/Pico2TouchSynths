@@ -13,12 +13,12 @@ How to build a pocket synthesizer on todbot's pico_test_synth2 board and put any
 3. [Assembling the board](#3-assembling-the-board)
 4. [Building the firmware](#4-building-the-firmware)
 5. [ROM images](#5-rom-images)
-6. [Installing with the web installer](#6-installing-with-the-web-installer)
+6. [Installing the firmware](#6-installing-the-firmware)
 7. [Playing](#7-playing)
 8. [Troubleshooting and what is not verified](#8-troubleshooting-and-what-is-not-verified)
 9. [References](#9-references)
 
-**The short way.** The images in `installer/release/` are already built. If the board is assembled and you don't want to change any code, skip section 4: run `installer/serve.sh` and follow section 6.
+**The short way.** The images in `installer/release/` are already built. If the board is assembled and you don't want to change any code, skip section 4: download the desktop installer for your computer and follow [section 6](#6-installing-the-firmware).
 
 ## 1. What you get
 
@@ -43,7 +43,7 @@ How to build a pocket synthesizer on todbot's pico_test_synth2 board and put any
 | Samsara | ambient generator, a fork of AMB-1 | no | yes |
 | Niagara Drift | drone synth | no | yes |
 
-One firmware is on the board at a time. Changing to another takes a few seconds and needs no tools ([section 6](#6-installing-with-the-web-installer)).
+One firmware is on the board at a time. Changing to another takes a few seconds and needs no tools ([section 6](#6-installing-the-firmware)).
 
 What is where in this folder:
 
@@ -53,6 +53,7 @@ What is where in this folder:
 | `ports/` | source of FM1-800, AMB-1, Samsara and Niagara Drift |
 | `tools/rom_region/` | the ROM image builder |
 | `installer/` | the web installer (`serve.sh`) |
+| `installer/desktop/` | source of the desktop installer, the same page as an app |
 | `installer/release/` | ready-made firmware; `romfree/` holds the firmware of the ROM synths |
 | `installer/rom_images/`, `installer/rom_builds/` | your own ROM images and builds; never shared, ignored by git |
 
@@ -192,6 +193,20 @@ Each image lands in that port's `pico2w-panel/build/`, as `fm1800.ino.uf2`, `sam
 
 Copy ROM-free images to `installer/release/`, and the firmware of D5, CM, JV, M1 and RD to `installer/release/romfree/`. Nothing that contains ROM data belongs in `installer/release/`.
 
+### 4.4 Building the desktop installer
+
+The desktop installer carries a copy of `installer/release/`, so build it again after the images there change. It needs Node.js 20 or newer:
+
+```bash
+cd installer/desktop
+npm install
+node prepare.js ..   # copies the page and installer/release/ into the app
+npm start            # tries it on this computer
+node build.js        # dist/: macOS Apple Silicon, macOS Intel, Windows
+```
+
+`prepare.js` never copies `installer/rom_images/` or `installer/rom_builds/`, and it stops if a `*_ROM.uf2` is in `installer/release/`. Zip each folder in `dist/` to hand it out. More: [installer/desktop/README.md](installer/desktop/README.md).
+
 ## 5. ROM images
 
 D5, CM, JV, M1 and RD play the original machines' data. **You supply the ROM files yourself, from hardware you own.** They are copyrighted by Roland and Korg. This project contains none of them and never distributes them. A ROM image you build is for your own board only. Don't upload it, publish it or pass it on. Git ignores the `roms/`, `rom_images/` and `rom_builds/` folders for that reason.
@@ -267,7 +282,51 @@ For a 16 MB board add `--flash 16` (for `rd` without `--model`). `d5` and `cm` a
 
 Nothing plays from damaged data: the region is checksummed at every start, and the screen names the image to flash. Details are in [docs/ROM_REGION.md](docs/ROM_REGION.md).
 
-## 6. Installing with the web installer
+## 6. Installing the firmware
+
+There are two ways to put a firmware on the board. Both show the same list of instruments and do the same work.
+
+- **The desktop installer** is an app for macOS and Windows. It needs nothing else: no browser, no Python, no server.
+- **The web installer** is the page in `installer/`, served by `installer/serve.sh`. It needs Python 3 and Chrome or Edge.
+
+### 6.1 The desktop installer
+
+Download the file for your computer from the [Releases page](https://github.com/ichingxs4all/Pico2TouchSynths/releases), or build it yourself (section 4.4):
+
+| Computer | File |
+|---|---|
+| Mac with Apple Silicon (M1 or newer) | `PicoFace-Installer-Mac-AppleSilicon.zip` |
+| Mac with an Intel processor | `PicoFace-Installer-Mac-Intel.zip` |
+| Windows 10 or 11, 64-bit | `PicoFace-Installer-Windows.zip` |
+
+On a Mac, the Apple menu > About This Mac shows which one you have: "Chip: Apple M…" is Apple Silicon, "Processor: … Intel" is Intel.
+
+**On a Mac:**
+
+1. Double-click the `.zip`. It unpacks to **PicoFace Installer**.
+2. Drag **PicoFace Installer** into the Applications folder.
+3. The app is not signed by Apple, so macOS refuses to open it at first. Open Terminal and run these two lines once:
+   ```bash
+   xattr -cr "/Applications/PicoFace Installer.app"
+   codesign --force --deep -s - "/Applications/PicoFace Installer.app"
+   ```
+4. Open **PicoFace Installer**. If macOS asks whether it may access files on a removable volume, click **Allow**; that is how it reaches the board.
+
+**On Windows:**
+
+1. Right-click the `.zip` and choose **Extract All…**.
+2. Open the **PicoFace Installer** folder and double-click **PicoFace Installer.exe**.
+3. The app is not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+
+**Installing:**
+
+1. **Put the board in BOOTSEL mode.** On a board that already has one of these firmwares, hold SW1, touch pads 1 and 2 and keep holding for 2.5 s. On a new board, hold the BOOTSEL button on the Pico while you plug in USB. A drive called `RP2350` appears.
+2. **Wait for "Connected".** The app finds the drive by itself (it looks for `INFO_UF2.TXT`). If it doesn't, click **Find RP2350 drive** and pick the drive.
+3. **Click "Install"** on an instrument. The card shows the progress, then the board restarts into it and the drive disappears. The system may complain that the drive was not ejected; that is normal. Put the board back in BOOTSEL to install another; the app notices it again.
+
+The instrument images are inside the app. ROM data is not: for the ROM synths, the app asks for your own ROM image, as described below. Nothing is uploaded anywhere.
+
+### 6.2 The web installer
 
 Needed: Python 3, and Chrome or Edge. Other browsers can only download the files.
 
@@ -277,17 +336,17 @@ installer/serve.sh
 
 It opens `http://127.0.0.1:8765/`, a page only your computer can reach. Nothing is uploaded. Another port can be given as an argument, and Ctrl-C stops it.
 
-1. **Put the board in BOOTSEL mode.** On a board that already has one of these firmwares, hold SW1, touch pads 1 and 2 and keep holding for 2.5 s. On a new board, hold the BOOTSEL button on the Pico while you plug in USB. A drive called `RP2350` appears.
+1. **Put the board in BOOTSEL mode**, as above.
 2. **Click "Choose RP2350 drive"** and pick that drive. The page checks for `INFO_UF2.TXT`, so a wrong folder is refused.
 3. **Click "Install"** on an instrument. The card shows the progress, then the board restarts into it and the drive disappears. The system may complain that the drive was not ejected; that is normal.
 
 ![The installer page with an install in progress](images/installer_list.png)
 
-*The instrument list, with the drive connected and PicoFace D5 being written: 77 % of 1.5 MB.*
+*The instrument list, with the drive connected and PicoFace D5 being written: 77 % of 1.5 MB. The desktop installer looks the same.*
 
 ### Instruments that need ROMs
 
-Cards marked **needs ROMs** have an **Install…** button that asks for two files: the firmware, which comes from the page, and your own ROM image from `installer/rom_images/`. The page checks that the image belongs to this instrument and is undamaged, joins the two in the browser and writes them in one go.
+This works the same in the desktop app and on the page. Cards marked **needs ROMs** have an **Install…** button that asks for two files: the firmware, which comes with the installer, and your own ROM image from `installer/rom_images/`. The installer checks that the image belongs to this instrument and is undamaged, joins the two in the browser and writes them in one go.
 
 ![The two-file dialog of PicoFace D5](images/installer_rom_dialog.png)
 
@@ -297,7 +356,7 @@ Cards marked **needs ROMs** have an **Install…** button that asks for two file
 |---|---|
 | Install both | the first time, or after the ROM data was overwritten |
 | Firmware only | to update a board that still has the ROM data |
-| Download both as one file | without Chrome or Edge: drag the joined file onto the drive |
+| Download both as one file | to keep the joined file, or without Chrome or Edge: drag it onto the drive |
 
 ### Without the installer
 
@@ -427,6 +486,8 @@ In these four ports the knobs work by pick-up: after you change the parameter, t
 | "ROM is for another synth" | another synth's ROM image is there; flash this one's |
 | "ROM image: wrong model" or "wrong version" | MKS-20 and MK-80 swapped, image for another flash size, or built by another version of the tool |
 | `RP2350` drive does not appear | use a data cable, hold BOOTSEL while plugging in |
+| Mac: "PicoFace Installer is damaged" or "can't be opened" | run the two Terminal lines of section 6.1 |
+| Desktop installer never says "Connected" | click **Find RP2350 drive** and pick the drive; on a Mac, allow access to removable volumes in System Settings > Privacy & Security > Files and Folders |
 
 The main build commands of section 4 (the default build and the four ports, not the options) were run for this guide on a Mac, in a clean copy without ROMs and with the submodules already present, and they finish: fourteen PicoFace images (MT skipped, RD as two) and the four ports.
 
@@ -435,7 +496,8 @@ What is known about testing: the photos show a PicoFace instrument running on th
 - the touch thresholds, the velocity range and the aftertouch range (they are estimates);
 - the CPU load of the PicoFace instruments with the touch scan running;
 - the ROM region. D5, M1 and JV images were compared with the originals on a computer, the CM image was built from ROMs recognised by SHA-1, and RD images have never been built from real ROMs;
-- FM1-800, AMB-1, Samsara and Niagara Drift: their READMEs say none of it has run on the hardware.
+- FM1-800, AMB-1, Samsara and Niagara Drift: their READMEs say none of it has run on the hardware;
+- the desktop installer. It was tested on Linux against a folder standing in for the drive (found by itself, image written byte for byte, ROM dialog opens); the macOS and Windows builds have not yet installed onto a real board.
 
 ## 9. References
 
@@ -492,6 +554,6 @@ The Pico 2 W panel ports of these four firmwares (`pico2w-panel/` in each) are b
 
 ### This folder's documents
 
-31. [README_ORG.md](README_ORG.md), [docs/PICO_TEST_SYNTH.md](docs/PICO_TEST_SYNTH.md), [docs/ROM_REGION.md](docs/ROM_REGION.md), [installer/README.md](installer/README.md) and [ports/README.md](ports/README.md).
+31. [README_ORG.md](README_ORG.md), [docs/PICO_TEST_SYNTH.md](docs/PICO_TEST_SYNTH.md), [docs/ROM_REGION.md](docs/ROM_REGION.md), [installer/README.md](installer/README.md), [installer/desktop/README.md](installer/desktop/README.md) and [ports/README.md](ports/README.md).
 
 Yamaha, Roland, Korg, Moog, ARP, Oberheim, Sequential, Mellotron, M-VAVE and the other names are trademarks of their owners, used only to say what each instrument is modelled on.

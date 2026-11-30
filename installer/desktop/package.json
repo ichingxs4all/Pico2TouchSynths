@@ -1,0 +1,18 @@
+{
+  "name": "picoface-installer",
+  "productName": "PicoFace Installer",
+  "version": "1.0.0",
+  "description": "Puts the PicoFace instruments onto a Pico 2 board in BOOTSEL mode",
+  "license": "GPL-3.0-or-later",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "prepare-page": "node prepare.js ..",
+    "start": "electron .",
+    "dist": "node build.js"
+  },
+  "devDependencies": {
+    "electron": "38.8.6",
+    "@electron/packager": "20.3.1"
+  }
+}
