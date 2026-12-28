@@ -59,6 +59,7 @@ def run(script, *args):
 def build_d5(roms, tmp, flash, model):
     sys.path.insert(0, str(TOOLS / "d5_extract"))
     import d5_make_blob
+    import d5_make_tables
     import d5_syx_to_patches as syx
     from d5_rom import D5RomSet
     try:
@@ -67,7 +68,12 @@ def build_d5(roms, tmp, flash, model):
         raise Failed(str(e))
     if len(pcm) != 0x80000:
         raise Failed(f"decoded PCM is {len(pcm)} bytes, expected 524288")
-    sections = [("PCM ", pcm, 0, 0x1000)]
+    tables, curves = d5_make_tables.region_tables(str(roms))
+    if curves:
+        print(f"  note: this program EPROM lacks {len(curves)} of the parameter tables that "
+              f"v2.22 has ({', '.join(curves)}); approximate curves take their place and the "
+              "sound differs slightly")
+    sections = [("PCM ", pcm, 0, 0x1000), ("TABL", tables, 0, None)]
 
     dumps = sorted(p for p in roms.iterdir() if p.suffix.lower() == ".syx")
     # The factory card leads, so patch 1 does not move when banks join.

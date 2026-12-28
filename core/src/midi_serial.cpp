@@ -54,8 +54,15 @@ MIDISerial& midiSerial()
 void MIDISerial::init()
 {
     uart_init(MIDI_UART, kMidiBaud);
+#if defined(PICOFACE_BOARD_FRUIT_JAM)
+    // GP10 carries UART1 TX only on the alternate UART function (RP2350's
+    // UART_AUX); UART_FUNCSEL_NUM picks it from the pin number.
+    gpio_set_function(PIN_MIDI_TX, UART_FUNCSEL_NUM(MIDI_UART, PIN_MIDI_TX));
+    gpio_set_function(PIN_MIDI_RX, UART_FUNCSEL_NUM(MIDI_UART, PIN_MIDI_RX));
+#else
     gpio_set_function(PIN_MIDI_TX, GPIO_FUNC_UART);
     gpio_set_function(PIN_MIDI_RX, GPIO_FUNC_UART);
+#endif
 
     // Two pad settings the function select does not make -- it deliberately
     // leaves the pad controls alone -- and that hardware/README.md asks of the
@@ -65,8 +72,9 @@ void MIDISerial::init()
     // every GPIO (PADS_BANK0 reset value 0x116, PDE=1), and that would divide
     // the 4k7 pull-up the H11L1's open collector and the bus MIDI RX share.
     //
-    // On the pico_test_synth the TRS input stage is a different circuit, and
-    // an internal pull-up is harmless next to an external one, so it gets one.
+    // On the pico_test_synth the TRS input stage is a different circuit, and the
+    // Fruit Jam has none at all. The internal pull-up holds an idle line there;
+    // it is weak enough (tens of kOhm) to sit beside an external one.
 #if PICOFACE_MIDI_RX_PULLUP
     gpio_pull_up(PIN_MIDI_RX);
 #else

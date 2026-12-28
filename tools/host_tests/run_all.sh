@@ -49,6 +49,10 @@ audible() {
 # --- the tests --------------------------------------------------------------
 # Each is a function; a non-zero return anywhere in it fails the test.
 
+t_rom_guard() {                                             # needs git and python3
+    (cd "$HERE/../.." && python3 tools/rom_guard/rom_guard.py --self-test \
+        && python3 tools/rom_guard/rom_guard.py)
+}
 t_veeprom()  { "$HERE/veeprom/build_veeprom.sh"; }          # builds and runs
 t_rom_region() { "$HERE/rom_region/build_rom_region.sh"; }  # builds and runs; no ROMs needed
 t_d5()       { "$HERE/d5/build_d5.sh"; }                    # builds and runs three
@@ -70,11 +74,25 @@ t_md_ui() {
         && "$HERE/md/md_ui_shots" "$HERE/md/out" && frames_ok "$HERE/md/out"
 }
 
+# PicoFaceOB's Randomize screen through the real instrument, from encoder and
+# CC 31 to the settings record. Needs the u8g2 archive as well.
+t_ob_ui() {
+    "$HERE/ob/build_ob_ui.sh" && mkdir -p "$HERE/ob/out" \
+        && "$HERE/ob/ob_ui_test" "$HERE/ob/out" && frames_ok "$HERE/ob/out"
+}
+
 # PicoFaceCM: the real CM_Controller on a stand-in for the module (the engine needs a
 # ROM set), drawn with the firmware's own page code. Needs the u8g2 archive as well.
 t_cm_ui() {
     "$HERE/cm/build_cm_ui.sh" && mkdir -p "$HERE/cm/out" \
         && "$HERE/cm/cm_ui_shots" "$HERE/cm/out" && frames_ok "$HERE/cm/out"
+}
+
+# PicoFaceD5's received patches, from SysEx to the simulated flash and the
+# Memory page, with an invented bank. Needs the u8g2 archive as well.
+t_d5_store() {
+    "$HERE/d5_store/build_d5_store.sh" && mkdir -p "$HERE/d5_store/out" \
+        && "$HERE/d5_store/d5_store_test" "$HERE/d5_store/out" && frames_ok "$HERE/d5_store/out"
 }
 
 # PicoFaceVS: generates its data without any ROM (Python 3 with numpy), then
@@ -116,7 +134,7 @@ t_mt_ui() {
         && "$HERE/mt/mt_ui_shots" "$HERE/mt/out" && frames_ok "$HERE/mt/out"
 }
 
-ALL="veeprom rom_region d5 dx_sysex yc_sysex m1_sysex ob j6_ui yc ui_kit md_ui cm_ui vs cp_render mt_render mt_ui"
+ALL="rom_guard veeprom rom_region d5 dx_sysex yc_sysex m1_sysex ob j6_ui yc ui_kit md_ui ob_ui cm_ui d5_store vs cp_render mt_render mt_ui"
 
 # --- runner -----------------------------------------------------------------
 

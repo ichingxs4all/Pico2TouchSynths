@@ -1,0 +1,175 @@
+# Files rom_guard.py accepts although they look like data: path, then the git
+# blob id it is pinned to. After a deliberate change, replace the id with the
+# one from `git hash-object <file>`. Without an id any content passes; that is
+# for documents and drawings that change often. No spaces in paths.
+
+# Sample sets, see tools/cp_sampleprep and tools/mt_sampleprep
+instruments/PicoFaceCP/include/CPData.h 77ae4eb58e0c92065455fc06953c540ddfa17187
+instruments/PicoFaceCP/include/ClvData.h bd754826bbc4792ed8472aeed3f0f0ba65650379
+instruments/PicoFaceCP/include/PnoData.h b37bf9c5f1e854b81f45228334fe571545b1240b
+instruments/PicoFaceCP/include/Rd_IIData.h bd0d114fbd74ea4ec3d9f28250c7ad196d0cd235
+instruments/PicoFaceCP/include/WrData.h 6e8291d534a87aa5b434e6a3e600a3ceedd01af2
+instruments/PicoFaceCP/include/mdaEPianoData.h 0c65ae3de4951fe0a61dd597faef7757b29fb476
+instruments/PicoFaceMT/src/data/mello_gc3_brass.cpp d6a65f471d21062034444efe6d3acffdeec954a1
+instruments/PicoFaceMT/src/data/mello_m300a_violins.cpp 36accd8d8b5c9d950c24ca3dd3da7a9e51eba009
+instruments/PicoFaceMT/src/data/mello_m300b_violin.cpp cf68ebf72006bd3cded0c07e859c08d42600ac18
+instruments/PicoFaceMT/src/data/mello_m400_cello.cpp 832f468047cbaed8e996516f8fba306fb569e0d4
+instruments/PicoFaceMT/src/data/mello_m400_cmb_choir.cpp 0f5b7e2e6774911f1c4e270e486ce222c9061083
+instruments/PicoFaceMT/src/data/mello_m400_string_section.cpp 131c07f614d30e82af0835d0c55ae3e885028272
+instruments/PicoFaceMT/src/data/mello_m400_woodwind2.cpp 04fd758cbf292d142b876c6676c221c6f441c2fe
+instruments/PicoFaceMT/src/data/mello_mkii_3_violins.cpp 8336dcab2106b75db625c7764c2c8ab55ca66df4
+instruments/PicoFaceMT/src/data/mello_mkii_brass.cpp 36349255e6d659a7a8e3ba890e4e305b270fdf4a
+instruments/PicoFaceMT/src/data/mello_mkii_flute.cpp fa5d548110bb6cfba34f1b2132d60838aedde9db
+
+# Tables and presets
+instruments/PicoFaceDX/include/dx_engine/RDX_Constants.h 5dbbd8f92e10940bdab1b7001f1d1996a77f6257
+instruments/PicoFaceDX/src/presets.cpp f668b02ede7cfa62857e7c55363b7c58e3f732fd
+instruments/PicoFaceOB/include/ob_presets.h d6338a18bd3ebac817a952e8c3539bb2386c32f3
+instruments/PicoFaceOB/include/obxf/BlepData.h 84aadbe1092a410c4e27533fb4a660d262f5a2ac
+instruments/PicoFaceYC/include/yc_engine/yc_lut_data.h 5d5e23f7e9e519c8abc4e5dba0a50f7805316f79
+tools/jv_extract/jv_calibration.h 49239f14654074b9e46d2c629e810f6c524e8987
+tools/rd_extract/rd_chip_tables.bin.xz ea64dec183730ee2bde518f9c4da930a06feb625
+tools/vs_data/vs_wave_harmonics.txt a8e48bb3eefbae4ca2d8dc410ec5adc9244358ef
+
+# MIDI files
+tools/d5_midi/PicoFaceD5-Demo.mid 0d10b4259b8fef3770fb10e438302aaacb35793e
+
+# Documents, drawings and pictures
+hardware/FrontBoard/FrontBoard.kicad_pcb
+hardware/MainBoard/MainBoard.kicad_pcb
+hardware/PicoVintageSynthCollection/PicoFace-schematic.pdf
+hardware/PicoVintageSynthCollection/front_board.kicad_sch
+hardware/PicoVintageSynthCollection/main_board.kicad_sch
+hardware/Panel/panel_10hp.cdr
+hardware/Panel/panel_10hp.svg
+hardware/render/Assembly-exploded.jpg
+hardware/render/Assembly-iso.jpg
+hardware/render/Assembly-profile.jpg
+hardware/render/FrontBoard-back.jpg
+hardware/render/FrontBoard-front.jpg
+hardware/render/MainBoard-back.jpg
+hardware/render/MainBoard-front.jpg
+hardware/render/MainBoard-pogo.jpg
+img/picofacecp.png
+img/picofacedx.png
+img/picofacerd.png
+img/picofacesm.png
+img/ui_kit.png
+img/ui_md.png
+instruments/PicoFaceD5/doc/PROJEKTSTAND.md
+instruments/PicoFaceRD/doc/hardware/stripboard_base.svg
+instruments/PicoFaceRD/doc/hardware/stripboard_ui.svg
+tools/jv_extract/README.md
+
+# This project: the ready-made firmware. Pinned, so that an image with ROM data
+# linked in (installer/rom_builds) cannot take the place of one of these.
+installer/release/PicoFaceCP.uf2 68950a12aaf36dde7c6eae7c3190b5ab1ee9d525
+installer/release/PicoFaceDX.uf2 74d3b851a1e8195eeb907fdf0c428a8fa9bcdf70
+installer/release/PicoFaceJ6.uf2 a3b592fce789b499a8f2bf217fd18c68f59b75e0
+installer/release/PicoFaceMD.uf2 d2c452f8f57e15a09c1fff43ecd899e139c6f707
+installer/release/PicoFaceOB.uf2 5a1c3586568ad2aef3991db415580f96e8610a74
+installer/release/PicoFaceSM.uf2 6bd495b5c1c95309edf3f715a56266d2966255b9
+installer/release/PicoFaceVS.uf2 1539e743ee941a83d4b266746485a04f0e69e6e2
+installer/release/PicoFaceYC.uf2 7b6e6bb83fcc1ab47209986204aaaa3238ab9fc7
+installer/release/amb1.ino.uf2 8ab1f22bf54bae28e91360d1dd67f0746fd0a75d
+installer/release/extra/niagara-300MHz.uf2 f0d740e9348d169926bf7d6b7bcd19fb19b92565
+installer/release/fm1800.ino.uf2 3607420f0522977e2829cfad17d1924fde4c885c
+installer/release/niagara.ino.uf2 49d4e0344320bac0936ab64d0a9874ffaa9d6444
+installer/release/romfree/PicoFaceCM.uf2 f5e93a9d66cea766fbbaca9f89ab0498457e2fbb
+installer/release/romfree/PicoFaceD5.uf2 baa59da29be0f6a9dbf97b2fe7e8ca61e81e919e
+installer/release/romfree/PicoFaceJV.uf2 4f6bbd32be089c643db4994a6dbb1006a7c31505
+installer/release/romfree/PicoFaceM1.uf2 d12b4faf85b1b7a07eb9b8cae295d7fbdba02082
+installer/release/romfree/PicoFaceRD_MK80.uf2 d50878670fa48f5d5dd6e4ba1f044d1c2f5e82a9
+installer/release/romfree/PicoFaceRD_MKS20.uf2 e2f7ff25d993990c1c7e11b0997842da3aa88925
+installer/release/samsara.ino.uf2 e5ca7087b5e2ee966d73e65018d1f14bcf1a3cdd
+
+# This project: the ports
+ports/FM1-800-0.12.5/assets/fonts/InterTight[wght].ttf 7d64212163dc15e7f3de5487672668dbde589365
+ports/FM1-800-0.12.5/assets/samples-cc0/FLUTE/00_LDFlute_susvib_C4_v1_1.wav f40bfde0d6feb73e9a882676aa4f00491f560d5f
+ports/FM1-800-0.12.5/assets/samples-cc0/FLUTE/01_LDFlute_susvib_C5_v1_1.wav f44a6a504e68ffc87ba9302ee2476801206ce205
+ports/FM1-800-0.12.5/assets/samples-cc0/FLUTE/02_LDFlute_susvib_C6_v1_1.wav ff30bf59b7c2525a0ec52a747fc8025ee82eb1e4
+ports/FM1-800-0.12.5/assets/samples-cc0/PIANO/00_GPiano_sus_C1_v2_rr1_Player.wav c90cc1c2c18ee798e2095411dd9461c172b817b1
+ports/FM1-800-0.12.5/assets/samples-cc0/PIANO/01_GPiano_sus_C2_v2_rr1_Player.wav 0b9ff9e3d836488e205aa52f525d34611c56f727
+ports/FM1-800-0.12.5/assets/samples-cc0/PIANO/02_GPiano_sus_C3_v2_rr1_Player.wav d8a992cf678cea35d0734471c8b496d14e0cff68
+ports/FM1-800-0.12.5/assets/samples-cc0/PIANO/03_GPiano_sus_C4_v2_rr1_Player.wav 8ab2b0aef95840433f258e244c70f75f4a13b15f
+ports/FM1-800-0.12.5/assets/samples-cc0/PIANO/04_GPiano_sus_C5_v2_rr1_Player.wav 54a63e3a9066bb7a348d94817df80bcdc2963a7f
+ports/FM1-800-0.12.5/assets/samples-cc0/SAX/00_BrettTenor_NV_Main_A#1_vl2_rr1.wav 8dc84569254c9bab056eb6d8d46d9e4020c5f35a
+ports/FM1-800-0.12.5/assets/samples-cc0/SAX/01_BrettTenor_NV_Main_A#2_vl2_rr1.wav 557dc499832d0403f539a3a15a8d2a22eda36f69
+ports/FM1-800-0.12.5/assets/samples-cc0/SAX/02_BrettTenor_NV_Main_A#3_vl2_rr1.wav 568576f89652ab726cc7cf882e758aedb7d4557e
+ports/FM1-800-0.12.5/docs/controls.jpg 931cd9b84240df5121e5b7d9ccc617145a4df0c7
+ports/FM1-800-0.12.5/docs/felucca-1.0.png d9a24fbced1b77dd24120f121eb71ee7f7587375
+ports/FM1-800-0.12.5/firmware/src/drum_voice.c d3fab42fee04d190fc7afd9a823eb08997beb438
+ports/FM1-800-0.12.5/firmware/src/p800_data.h 986a5f8232f695852d981930946918ee5d9a862d
+ports/FM1-800-0.12.5/firmware/src/ui_graph.c 0ae1efb3863e56ebf2ff0b103b902ad14f8669da
+ports/FM1-800-0.12.5/fmhub.png d5c81a2b07dabed985ee996820cdf64b0fb62b15
+ports/FM1-800-0.12.5/tests/editor_test.c 10318d35436197def987d2895008895b347792ca
+ports/FM1-800-0.12.5/tests/midi_control_test.c 4940ff829bcc489a0c0715e956b127d9c47c1fa0
+ports/FM1-800-0.12.5/tests/perform_test.c 05b001fed2c002153b8c05dad5ab328b5c3c074b
+ports/FM1-800-0.12.5/tests/poly800/ref_dry.json b100686b3d795f9bdcb8baf45be9f82bf8e49e9b
+ports/FM1-800-0.12.5/tests/poly800/ref_page.json 3e176cd22f3b1354be99f31b2d91891ea4520282
+ports/FM1-800-0.12.5/tests/poly800/ref_phaser.json 5fc91ee6c218f266be01b33e6ce90002a1f323ac
+ports/FM1-800-0.12.5/tests/ui_render.c 6563b2af434db3405ea05f33c30c8b2d0aa811db
+ports/FM1-800-0.12.5/tests/ui_test.c 407dad4ec849bd2fb0ceb103904f22ca561fe87b
+ports/FM1-800-0.12.5/web/EDITOR_PROTOCOL.md 476144ac10b8ab0a71b313806f710a9ff0fca987
+ports/FM1-800-0.12.5/web/editor.html 40736403bb54b1f4df32b07ff49141eef3f880fb
+ports/FM1-800-0.12.5/web/emu/fonts/DotGothic16-subset.woff 9b1454627498c4198609c3acb1f06af3e6134d41
+ports/FM1-800-0.12.5/web/fukiai.ttf d028f736b3c602443e3322fc754fe18eb64e713b
+ports/FM1-800-0.12.5/web/test_web.mjs 8061e226f7e99f4f2c781626500031d41f5b52a3
+ports/fm1-amb/app/dsp/amb.c deb9ca6a39d8836c643eb69c5aed1a309c48f4ef
+ports/fm1-amb/docs/img/fm1-panel.svg 92491f263de5301a881bc17ebac884ed42f1703e
+ports/fm1-amb/docs/img/screen-bass.png e5350badecbff9314fa254f360caf48c0efd9c1a
+ports/fm1-amb/docs/img/screen-bells.png 78882d4adbcaac647982abf8248bbb5d67cf9a23
+ports/fm1-amb/docs/img/screen-frozen.png b010090bfacf8ed4bfe4f3fa084588fcd82452a6
+ports/fm1-amb/docs/img/screen-garden.png f660b11cbcceaac344219b8c4e7c0c2c708b92c9
+ports/fm1-amb/docs/img/screen-help.png 1a50328d7eee9311580819c4921a14b57b7313d8
+ports/fm1-amb/docs/img/screen-pad.png dedbad7cb1cb0d8256270126441ef2e6bf08b953
+ports/fm1-amb/docs/img/screen-pulse.png 235d8e4c0e823316318828dc23157cb670ba816a
+ports/fm1-amb/docs/img/screen-setup.png ff82850f2a6cc34e5c61bb68f88ca8f16e499aad
+ports/fm1-amb/docs/img/screen-space.png 3b4e2df3e9109764914a83ad5e562ff33738cb38
+ports/fm1-amb/docs/img/screen-turning.png b4029c4fe7e4ff0c1cc4ee555059a7b6e1771237
+ports/fm1-amb/docs/img/screen-voices.png 0a455f21c718e524c918205b2cafef4a99535743
+ports/fm1-samsara/ARCHITECTURE.md d255b169a0fcd4be44241111cebaf2fa61968fda
+ports/fm1-samsara/app/dsp/amb.c 7b1afb681a94cb928cdecb864ec85b6b1510a188
+ports/fm1-samsara/base/assets/fonts/BarlowSemiCondensed-Bold.ttf ee04b09e31e98d2509354d7003797ec6540e796f
+ports/fm1-samsara/base/assets/fonts/BarlowSemiCondensed-Medium.ttf 415429b64420872f198e76cbb1d309db5bfb1df4
+ports/fm1-samsara/base/assets/fonts/BarlowSemiCondensed-SemiBold.ttf 082c76327d21d663948c8ccd2271fa527bd0c145
+ports/fm1-samsara/base/assets/fonts/ter-u12n.bdf ed4ea2a35e0ce51ab2e9fb48616f76ed1998fb1d
+ports/fm1-samsara/base/assets/fonts/ter-u16b.bdf ca0c45aba124750720dc9c36adc1fb68dc6d20a5
+ports/fm1-samsara/base/assets/fonts/ter-u16n.bdf 18839c62744e4cb714afa1e9127eda6b6f2557bb
+ports/fm1-samsara/base/assets/fonts/ter-u24b.bdf 7bf02a9b730058d65c74c23ee5ea051512db19a0
+ports/fm1-samsara/base/assets/fonts/ter-u32b.bdf a0e2f890a22b6538135114cb7926467ca2c43701
+ports/fm1-samsara/base/bsp/chip/ble_rf_tables_v15.h 2c4075e90c6906aab017e83f4685bafe438fc9cb
+ports/fm1-samsara/base/bt/br/curve-specific.inc 0453b212cf0166bd4637f353c4e373f4e794d20f
+ports/fm1-samsara/base/examples/ble_own/docs/img/screen-playing.png 55ea0b9d9e2c9c5da58df314b72afb0242a50840
+ports/fm1-samsara/base/examples/ble_own/docs/img/screen-ready.png adadd1e648bfddd368b99e2cb4f9644830400ec4
+ports/fm1-samsara/base/examples/ble_own/docs/img/screen-settings.png 677dabaa604c5f9a7f7602ed730bd87cb5fbf680
+ports/fm1-samsara/base/template/docs/img/screen-playing.png 55ea0b9d9e2c9c5da58df314b72afb0242a50840
+ports/fm1-samsara/base/template/docs/img/screen-ready.png adadd1e648bfddd368b99e2cb4f9644830400ec4
+ports/fm1-samsara/base/template/docs/img/screen-settings.png 677dabaa604c5f9a7f7602ed730bd87cb5fbf680
+ports/fm1-samsara/base/tests/bt/ble_stack_test.c d091ee9634bf663facac73f61098d977f9a3a699
+ports/fm1-samsara/base/tests/bt/bt_crypto_vectors.h ce07f9b71486dc18ac06a1a41bef0ddf7f59c22e
+ports/fm1-samsara/base/tests/sysex_app/tests/sysex.txt dbf3e67f88d37388e9f450e8028226552d20c903
+ports/fm1-samsara/base/web/m-bootloader/fm1-uboot-1.2.boot 1b59ba3934da2b1f319c0eb4b5d948cb75c88079
+ports/fm1-samsara/base/web/m-bootloader/fm1-uboot-1.2.fwsc 94f9789c8103f5e26b9c350682132f1457d229c3
+ports/fm1-samsara/docs/card.png 3f790e7836b4f5d7bc84791bb0a95e370542e44f
+ports/fm1-samsara/docs/img/fm1-panel.svg 04e4df1dae951f17efd59b695f20c45f45394377
+ports/fm1-samsara/docs/img/screen-bass.png 9f9c2b5a75db5d97360b991591a906fd63aa2360
+ports/fm1-samsara/docs/img/screen-bells.png 33e77ce1ca8e6ae01ebff4ba4e38e4b3c0f0bf5f
+ports/fm1-samsara/docs/img/screen-ground.png 41879baa44acdc2b6cd8951ac35c8ad9fec48536
+ports/fm1-samsara/docs/img/screen-help.png ff88fd721723a1df1abdcc8c3daffde0c4f6d226
+ports/fm1-samsara/docs/img/screen-hold.png 95c8ef7df74a60a078ad3e1a303ac8d71888a9a7
+ports/fm1-samsara/docs/img/screen-maranasati.png 2ce919193f4821467493422de5fb8ceabfcae939
+ports/fm1-samsara/docs/img/screen-pad.png d9efb94c67bb12611240fbee84601ad427a8d4f9
+ports/fm1-samsara/docs/img/screen-setup.png 3f272a0d60820967382ad2035977ff8818a53d8f
+ports/fm1-samsara/docs/img/screen-space.png 9768ff5800e7ccd643afe7885ed3f57304fa288c
+ports/fm1-samsara/docs/img/screen-tide.png 28f4453337ff320cf27239a0025b631181c31d24
+ports/niagara-drift/firmware/src/app/look.c 5558583bf916b95c83be9844cf2db1059006cc8c
+ports/niagara-drift/firmware/src/app/ui.c a88e5801b74ecd7e222ad4393eca256973f5f3cf
+ports/niagara-drift/firmware/src/dsp/drone.c a7686ca14d3a3058fee741c1762ba8170b9d9bed
+
+# This project: the build guide and its pictures
+BUILD_GUIDE.pdf
+images/board_bootloader.jpg
+images/board_playing.jpg
+images/installer_list.png
+images/installer_rom_dialog.png

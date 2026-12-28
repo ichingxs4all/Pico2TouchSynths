@@ -24,6 +24,13 @@ and stays with you.
 
 The ROM image has to be flashed once. Updating the firmware leaves it alone.
 
+**D5, images built before December 2026:** build and flash the ROM image once
+more. Seven parameter tables (portamento, pitch envelope, vibrato depth and
+others) are no longer in the firmware; they are read from your program EPROM
+into the image. With an older image the D5 still plays, on approximate curves,
+and sounds slightly different. v2.22 is the EPROM version known to hold all
+seven; `make_rom_uf2.py` says if yours lacks any.
+
 If the data is not there, the display says so and names the file it wants. The
 bootloader gesture works on that screen.
 

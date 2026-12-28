@@ -226,6 +226,13 @@ float lfoDepth(const float* tbl, uint8_t raw) {
 // else, invisible until something outside the chain is measured against.
 constexpr float kMasterTuneCents = 0.0f;
 
+// Playback-rate caps. The trimmed ratio a voice plays at is held to 8x, as it
+// always was. baseInc itself carries no trim any more, so it gets the wider
+// 64x: a trim below 1 (bend down, flat tune) must still be able to pull a ratio
+// that sits above 8 back under it, exactly as when the trim was in baseInc.
+constexpr float kMaxRatio     = 8.0f;
+constexpr float kMaxBaseRatio = 64.0f;
+
 } // namespace
 
 // ------------------------------------------------------------------ envelope
@@ -550,9 +557,9 @@ void Engine::Reverb::configure(const uint8_t* patch, uint32_t sr) {
     type  = patch[12] & 0x07;
     // The delays pass the signal far more directly than the reverb network, so
     // they carry their own full-scale gain.
-    const float g = (type >= JV_REVERB_TYPE_DELAY)
-                        ? JV_DELAY_LEVEL_GAIN
-                        : jv_reverb_level(type, patch[14]);
+    const float g = (type == JV_REVERB_TYPE_PANDLY) ? JV_PANDLY_LEVEL_GAIN
+                  : (type == JV_REVERB_TYPE_DELAY)  ? JV_DELAY_LEVEL_GAIN
+                  : jv_reverb_level(type, patch[14]);
     level = (float)patch[13] * (g / 127.0f);
     feedback = JV_DELAY_FEEDBACK(patch[15]);
     if (feedback < 0.0f) feedback = 0.0f;
@@ -585,14 +592,12 @@ void Engine::Reverb::configure(const uint8_t* patch, uint32_t sr) {
     // RT60/D repeats, so g = 10^(-3 D / (RT60 * sr)).
     // Per channel, since the two comb sets have different lengths and the same
     // gain would give them different decay times.
-    // JV_REVERB_TIME_MS is fitted to the burst response between -5 and -45 dB,
-    // but the reference's decay is NOT a single exponential: measured in
-    // context on A04 it steepens from 7 to 15.6 dB per 100 ms as the tail dies,
-    // where a comb bank falls at a constant 8.9. Matching the early slope
-    // therefore leaves the late tail hanging 6 to 17 dB high, which is what it
-    // sounds like -- a delay that will not stop. Scaling the target to the
-    // decay measured in context (561 ms against a nominal 743 on A04) puts the
-    // audible part right; the first 100 ms of tail then runs slightly short.
+    // JV_REVERB_TIME_MS is the TARGET handed to this network, not the chip's
+    // RT60: tools/jv_extract/jv_reverb_cal.py scales it until the decay the
+    // network actually produces (Schroeder integral, T20) matches Nuked-SC55's.
+    // An earlier version of this note described the reference's decay as
+    // steepening from 7 to 15.6 dB per 100 ms; that was a dry release plus a
+    // delayed copy measured on a reference whose reverb did not recirculate.
     const float rt = jv_reverb_rt60_ms(type, patch[14]) * 0.001f;
     for (int c = 0; c < 2; c++) {
         for (int k = 0; k < kCombs; k++) {
@@ -974,7 +979,14 @@ void Engine::updateModulation(Voice& v, uint32_t clock) {
         const uint32_t half = sr_ / 250u;
         rate *= ((clock / half) & 1u) ? (1.0f - v.fxmK) : (1.0f + v.fxmK);
     }
-    v.inc = (uint32_t)((float)v.baseInc * rate);
+    // The pitch trim (bend, master tune, RPN tune) goes in here, on every
+    // control tick, and not into baseInc: baked in at note-on, a bend only ever
+    // reached the NEXT note and the wheel did nothing to a held one. The 8x cap
+    // is the one note-on used to apply to the trimmed ratio, so a held note
+    // bends exactly as far as a note struck with the wheel already moved.
+    float trimmed = (float)v.baseInc * pitchTrim_;
+    if (trimmed > kMaxRatio * 65536.0f) trimmed = kMaxRatio * 65536.0f;
+    v.inc = (uint32_t)(trimmed * rate);
     // Both signs matter: LFO modulation is negative, but a matrix level
     // destination is positive. An earlier version only applied the negative
     // branch, which silently dropped the whole level destination.
@@ -1055,9 +1067,9 @@ void Engine::startVoice(Voice& v, int toneIndex, uint8_t note, uint8_t vel,
     }
 
     float ratio = powf(2.0f, semis * (1.0f / 12.0f) + cents * (1.0f / 1200.0f));
-    ratio *= 32000.0f / (float)sr_ * pitchTrim_;
+    ratio *= 32000.0f / (float)sr_;   // pitch trim: updateModulation()
     if (ratio < 0.0f) ratio = 0.0f;
-    if (ratio > 8.0f) ratio = 8.0f;
+    if (ratio > kMaxBaseRatio) ratio = kMaxBaseRatio;
     v.baseInc = (uint32_t)(ratio * 65536.0f);
     v.inc = v.baseInc;
 
@@ -1292,9 +1304,9 @@ bool Engine::retuneVoices(uint8_t note, int fromNote) {
         semis += (float)(int8_t)t[38] * 0.01f;
         float cents = ((float)v.smp.tune - 1024.0f) * 0.1f + kMasterTuneCents;
         float ratio = powf(2.0f, semis * (1.0f / 12.0f) + cents * (1.0f / 1200.0f));
-        ratio *= 32000.0f / (float)sr_ * pitchTrim_;
+        ratio *= 32000.0f / (float)sr_;   // pitch trim: updateModulation()
         if (ratio < 0.0f) ratio = 0.0f;
-        if (ratio > 8.0f) ratio = 8.0f;
+        if (ratio > kMaxBaseRatio) ratio = kMaxBaseRatio;
         v.baseInc = (uint32_t)(ratio * 65536.0f);
         v.note = note;
         beginGlide(v, fromNote, note);

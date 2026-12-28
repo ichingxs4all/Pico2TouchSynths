@@ -12,8 +12,37 @@ on:
   workflow_dispatch:
 
 jobs:
+  # No ROMs, recordings or other third-party data (tools/rom_guard). Everything
+  # that uploads firmware waits for it.
+  rom-guard:
+    name: ROM guard
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check the rules and all tracked files
+        run: |
+          python3 tools/rom_guard/rom_guard.py --self-test
+          python3 tools/rom_guard/rom_guard.py
+
+      # A file one commit adds and the next deletes is in the history all the
+      # same. BASE is empty on tags and manual runs, all zeros on a new branch.
+      - name: Check each new commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = branch ] && [[ "$BASE" == *[!0]* ]] \
+              && git cat-file -e "$BASE^{commit}"; then
+            python3 tools/rom_guard/rom_guard.py --commits "$BASE..HEAD"
+          fi
+
   build:
     name: Build ${{ matrix.instrument }}
+    needs: rom-guard
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
@@ -94,6 +123,52 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
+  # The Adafruit Fruit Jam variant (docs/BOARD_FRUIT_JAM.md): every instrument,
+  # in one configure, so a change that breaks
+  # only the RP2350B / TLV320DAC3100 build shows up on the PR. Not run on tags:
+  # the release job collects every artifact of the run, and the released UF2s
+  # are the default board's.
+  build-fruit-jam:
+    name: Build Fruit Jam variant
+    needs: rom-guard
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install ARM toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: 'latest'
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build build-essential python3 python3-numpy \
+            libusb-1.0-0-dev pkg-config
+
+      - name: Configure
+        run: |
+          cmake -S . -B build-fruit-jam -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPICOFACE_BOARD=fruit_jam
+
+      - name: Build
+        run: cmake --build build-fruit-jam -j$(nproc)
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: fruit-jam-firmware
+          path: build-fruit-jam/*.uf2
+          if-no-files-found: error
+
   # Everything under tools/host_tests that needs neither a sound card, a MIDI
   # port nor a ROM set: the core's veeprom, the D-50 laws, the OB-X engine
   # checks, the DX SysEx round trip, the J6 panel and patch store, the YC
@@ -137,12 +212,14 @@ jobs:
             tools/host_tests/_out/*.log
             tools/host_tests/ui/out/*.pbm
             tools/host_tests/md/out/*.pbm
+            tools/host_tests/ob/out/*.pbm
+            tools/host_tests/d5_store/out/*.pbm
             tools/host_tests/vs/out/*.pbm
           if-no-files-found: ignore
 
   release:
     name: Publish GitHub Release
-    needs: [build, host-tests]
+    needs: [rom-guard, build, host-tests]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     permissions:
@@ -153,8 +230,20 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
+          pattern: '*-firmware'
           path: artifacts
           merge-multiple: true
+
+      # Exactly the instruments of the matrix, none of which holds ROM data (D5,
+      # CM, JV, RD and M1 read it from a flash region, docs/ROM_REGION.md). One
+      # that is not listed here must not reach a release.
+      - name: Check the file list
+        run: |
+          for i in YC CP J6 MD SM DX OB VS MT CM D5 JV M1 RD; do
+            for ext in bin elf elf.map uf2; do echo "PicoFace$i.$ext"; done
+          done | sort > expected.txt
+          (cd artifacts && find . -type f | sed 's|^\./||' | sort) > found.txt
+          diff expected.txt found.txt
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

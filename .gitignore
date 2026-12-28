@@ -9,6 +9,31 @@ compile_commands.json
 .idea/
 .DS_Store
 
+# ROM images, SysEx banks, recordings, sample banks and plugins never enter the
+# repository, wherever they lie. tools/rom_guard checks the same before a push
+# and in CI; it also catches what `git add -f` lets through.
+[rR][oO][mM][sS]/
+*.[bB][iI][nN]
+*.[rR][oO][mM]
+*.[iI][cC][0-9]
+*.[iI][cC][0-9][0-9]
+*.[iI][mM][gG]
+*.[sS][yY][xX]
+*.[rR][dD][pP]
+*.[wW][aA][vV]
+*.[aA][iI][fF]
+*.[aA][iI][fF][fF]
+*.[fF][lL][aA][cC]
+*.[sS][fF][23zZ]
+*.[pP][cC][mM]
+*.[rR][aA][wW]
+*.[zZ][iI][pP]
+*.7[zZ]
+*.[rR][aA][rR]
+*.[dD][lL][lL]
+*.[vV][sS][tT]
+*.[vV][sS][tT]3
+
 # build outputs, never committed
 *.uf2
 *.elf
@@ -42,10 +67,8 @@ tools/jv_extract/.fx_taps_build/
 tools/d5_midi/*.mp3
 tools/d5_midi/*.wav
 
-# local test material for tools/rd_midi. Named individually on purpose: the
-# other .mid files in that folder are tracked and belong to the repository.
-tools/rd_midi/DieTaenzerin.mid
-tools/rd_midi/DieTaenzerin_keys.mid
+# local test material for tools/rd_midi. Songs do not belong in the repository.
+tools/rd_midi/*.mid
 
 # JV-880 ROM images and anything derived from them never enter the repository
 # (tools/jv_extract/README.md). Sweep CSVs and the built probe are local too.
@@ -84,6 +107,10 @@ tools/cp_sampleprep/FindLoopPoints
 # d5_extract WAV renders
 tools/d5_extract/out/
 tools/host_tests/_out/
+tools/host_tests/d5/gen/
+tools/host_tests/d5_store/gen/
+tools/host_tests/d5_store/out/
+tools/host_tests/ob/out/
 tools/host_tests/cp/out/
 
 # PicoFaceM1 host renders (tools/host_tests/m1_engine_test)

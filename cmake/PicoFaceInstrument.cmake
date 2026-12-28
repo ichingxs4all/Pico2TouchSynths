@@ -159,8 +159,12 @@ function(picoface_add_instrument)
     pico_set_program_name(${PF_NAME} "${PF_PROGRAM_NAME}")
     pico_set_program_version(${PF_NAME} "${PF_VERSION}")
     # The pico_test_synth has touch pads on GP0/GP1, where stdio would put
-    # uart0, and its MIDI needs uart0 on GP16/17. No stdio UART there.
-    if(PICOFACE_TOUCH_PANEL)
+    # uart0, and its MIDI needs uart0 on GP16/17. On the Adafruit Fruit Jam
+    # PICO_DEFAULT_UART is uart1 on GP8/GP9, DIN MIDI's UART (midi_serial.cpp
+    # owns uart1 and UART1_IRQ there). No stdio UART on either, and the library
+    # is not linked: that alone turns stdio over UART on, whatever
+    # pico_enable_stdio_uart() says.
+    if(PICOFACE_TOUCH_PANEL OR PICOFACE_BOARD STREQUAL "fruit_jam")
         pico_enable_stdio_uart(${PF_NAME} 0)
         set(_pf_stdio_uart_lib "")
     else()
@@ -230,6 +234,11 @@ function(picoface_add_instrument)
         PICOFACE_USB_PID=${PF_USB_PID}
         PICOFACE_VERSION=\"${PF_VERSION}\"
     )
+    # Selects the Fruit Jam pins in project_config.h. The default board passes
+    # nothing here: its pin map is what that header says without any define.
+    if(PICOFACE_BOARD STREQUAL "fruit_jam")
+        list(APPEND _defines PICOFACE_BOARD_FRUIT_JAM=1)
+    endif()
     if(PICOFACE_BOOT_DIAG)
         list(APPEND _defines PICOFACE_BOOT_DIAG=1)
     endif()

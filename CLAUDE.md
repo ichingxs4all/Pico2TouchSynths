@@ -5,14 +5,27 @@ Instrument ein Ordner unter `instruments/` und ein eigenes `.uf2`. Alles
 Weitere zur Struktur steht in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 offene Punkte in dessen §8.
 
-**Stand:** Release **v1.26.0** (15.11.2026, Tag auf `7629ee2`): **PicoFaceMT**
-als vierzehntes Instrument und neuntes Release-Binary — Mellotron-artiges
-Tape-Keyboard mit eigener Engine, zehn Bänder (Aufnahmen von Taijiguy, CC BY
-4.0) auf drei Spuren mit Spurwähler, Wow/Flutter, Rückspulzeit und Limit
-(#189), Tastenklick (#191), auf der Hardware getestet, CPU-Spitze unter 5 %;
-Doku dazu (#190, #192). 7,89 MB, braucht den 16-MB-Flash; baut ohne ROMs. Die
-anderen acht Binaries sind unverändert. Davor v1.25.0 mit PicoFaceCM als
-dreizehntem Instrument (#186, #187). Nichts Ungereleastes auf `main`.
+**Stand:** Release **v1.26.1** (07.12.2026, Tag auf `106c17f`): zwei
+PicoFaceJV-Fixes aus einer YouTube-Meldung — Pitch Bend erreicht gehaltene
+Noten (#195), Hall- und Delay-Pegel gegen Nuked-SC55 neu kalibriert (#196,
+Werkzeuge in `tools/jv_extract`, die alte „Hall nicht messbar“-These im README
+zurückgenommen); beides auf der Hardware getestet. Die neun Release-Binaries sind
+unverändert. Davor v1.26.0 mit **PicoFaceMT** als vierzehntem Instrument und
+neuntem Release-Binary (Mellotron-artiges Tape-Keyboard, Aufnahmen von Taijiguy,
+CC BY 4.0, 7,89 MB, braucht den 16-MB-Flash; #189–#192).
+
+Ungereleast auf `main`: die Bauvariante `fruit_jam` für das Adafruit Fruit Jam
+(#198, Beitrag von lerstifug,
+[docs/BOARD_FRUIT_JAM.md](docs/BOARD_FRUIT_JAM.md)). Die neun Release-Binaries
+sind dadurch byte-identisch geblieben, ein Release braucht es dafür nicht.
+Michael hat das Board nicht; Panel und DIN-MIDI sind dort ungetestet.
+Ebenfalls ungereleast: PicoFaceD5 behält über SysEx empfangene Patches im Flash
+(Seite „Memory“, #204, auf der Hardware getestet). D5 ist kein Release-Binary.
+
+**Stand dieser Kopie:** Original bis **v1.27.0** (26.12.2026, `951d663`)
+übernommen. Die Kopie teilt keine Historie mit dem Original; für den nächsten
+Abgleich im Klon des Originals `git merge-tree --write-tree
+--merge-base=v1.27.0 <diese main> <Original main>`.
 
 **Dieses Projekt** ist eine eigene Kopie: D5, CM, JV, RD und M1 bauen hier ohne
 ROMs und lesen deren Daten aus einer Flash-Region, die einmal als eigenes `.uf2`
