@@ -3,7 +3,8 @@
 > **This project:** the firmware holds no ROM data and builds without ROMs. The
 > data comes from a separate image you build from your own files and flash once;
 > see [docs/ROM_REGION.md](../../docs/ROM_REGION.md). Where the text below speaks
-> of building with the ROMs linked in, that page replaces it.
+> of building with the ROMs linked in, that page replaces it. The seven parameter
+> tables read from the program EPROM are in that image too, not in the firmware.
 
 A native LA engine over the D-50's own PCM data: sampled attacks dovetailed
 with synthesized sustains, the seven structures with their ring modulator, the
@@ -30,7 +31,7 @@ content, so their names do not matter:
 | PCM ROM A (IC30) | 256 KB | `1461C0FB` | lower half of the sample data |
 | PCM ROM B (IC29) | 256 KB | `E50599BF` | upper half |
 | PCM combined (late boards) | 512 KB | `E2AED2D9` | A and B in one chip, accepted in place of the pair |
-| program EPROM (IC22) | 64 KB | any known version | the PCM names |
+| program EPROM (IC22) | 64 KB | any known version, best v2.22 | the PCM names and seven parameter tables |
 
 The EPROM versions the converter recognises are v1.04, v1.10, v2.10, v2.20,
 v2.21, v2.22 and v1.06; an unknown 64 KB image carrying the name table is
@@ -41,8 +42,20 @@ combined 512 KB image of both chips is accepted in place of the pair. The
 build converts them once at configure time into a 512 KB blob of 16-bit
 samples, so the firmware needs no decoding table at runtime.
 
-**The patches are a separate file, and they are optional.** Those three images
-are the sound; the D-50's sixty-four factory *patches* live in a SysEx bulk
+Ten parameter tables are written at configure time by
+`tools/d5_extract/d5_make_tables.py`; none of them is in this repository. Three
+are computed from their law. Seven are read from the program EPROM and checked;
+this is verified for v2.22. Where another version does not hold one of them,
+the build uses an approximate curve and warns. The instrument then sounds
+slightly different, mainly in portamento, pitch envelope and vibrato depth.
+The CPU's internal ROM (IC25) is not needed. What a set contains:
+
+```bash
+python3 tools/d5_extract/d5_make_tables.py --report instruments/PicoFaceD5/roms
+```
+
+**The patches are a separate file, and they are optional.** Those
+images are the sound; the D-50's sixty-four factory *patches* live in a SysEx bulk
 dump, which goes in the same `roms/` folder as a `.syx`. Without one the
 instrument still builds and plays -- with eight hand-built presets instead of
 the factory bank, and the configure step says so. See
@@ -61,7 +74,7 @@ does.
 
 ## Playing it
 
-The select encoder walks nine pages; A and B are the two value knobs. Every
+The select encoder walks eleven pages; A and B are the two value knobs. Every
 parameter below the first two rows is a D-50 parameter in the D-50's own
 units, and the ranges are the firmware's own -- they are read out of the
 maximum-value table in its EPROM rather than guessed:
@@ -77,6 +90,8 @@ maximum-value table in its EPROM rather than guessed:
 | EQ High | frequency (shown in Hz) | gain +/-12 dB | c39 / c41 |
 | EQ Q | Q | - | c40 |
 | Tune | master tune | MIDI channel | - |
+| Memory | hold: reset this patch | hold twice: reset all | - (see [What is kept](#what-is-kept)) |
+| Diag | - | - | - |
 
 The patch parameters follow the patch when it changes and are not written to
 the settings: they belong to the patch, not to the panel. Chorus and equalizer
@@ -117,14 +132,32 @@ Roland's one-way exclusive, `F0 41 <device> 14 <command> <address> <data>
   while notes are sounding: no delay line is cleared and no LFO phase
   restarted, so a stream of edits does not click.
 - **DT1 into internal memory** (`02 00 00`, 448 bytes a slot) -- a librarian
-  can send a whole bank of 64. They are held in RAM, shadowing the flash bank,
-  and each announces itself with the name in its own bytes. They survive patch
-  changes but not a power cycle: the D-50 keeps its sixty-four in
-  battery-backed memory, ours would be flash, and a flash write per message
-  would stall the render and wear the part.
+  can send a whole bank of 64. They shadow the built-in patches of the bank the
+  panel is on, play at once, and each announces itself with the name in its own
+  bytes. They are kept in flash, see below.
 - **RQ1** is answered with DT1 messages of 256 data bytes each, the same
   chunking the machine itself uses, from the temporary area or from internal
   memory -- so a bank can be pulled back out for backup.
+
+#### What is kept
+
+Patches written to internal memory survive the power cycle, up to 64 of them
+from any of the banks; a 65th replaces the one held longest. The temporary area
+is not kept, as on the D-50: an editor has to write the patch to a memory slot.
+Nor are changes made on the panel's own pages.
+
+The flash is written once nothing has arrived for 1.5 seconds, no key is held
+and the output has fallen silent, because an erase stops the CPU for some 50 ms.
+A full bank takes eight of them. The **Memory** page says whether everything is
+saved - look there before switching off after a transfer. It also leads back:
+holding PARAM A down resets the current patch to the built-in one, holding
+PARAM B (twice, it asks) resets all of them.
+
+The memory is 32 KB below PicoFaceVS's, so switching instruments leaves it
+alone on a 16 MB board. Patches are stored by their position in the bank table:
+a build with other dumps in `roms/` finds them at the same numbers, over
+whatever patches are there then. A build without any dump has no internal
+memory and ignores these messages.
 
 Not implemented: the handshake protocol (WSD/RQD/DAT/ACK/EOD) that some older
 librarians use instead of RQ1/DT1.

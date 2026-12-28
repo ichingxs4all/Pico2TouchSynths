@@ -58,12 +58,16 @@ endif()
 #                    GP40/41/42 where a Pico has GP26/27/28. A Pico-Audio HAT on it
 #                    is driven from GP40/41/42, and PIO0 has to be re-based to
 #                    GPIO 16..47 to reach them (RP2350 PIO addresses 0-31 or 16-47).
+#   fruit_jam        Adafruit Fruit Jam (RP2350B): onboard TI TLV320DAC3100 DAC
+#                    with I2S on GP24 (DIN), GP26 (BCLK), GP27 (WS), I2C0 control
+#                    on GP20/21 (addr 0x18), shared reset on GP22, LED on GP29.
 #   pico_test_synth  todbot's pico_test_synth2 (Pico 2 socket): I2S on GP20/21/22,
 #                    SSD1306 on GP18/19, TRS MIDI on uart0 GP16/17, two pots, one
 #                    button and sixteen capacitive pads on GP0-15 that play the
 #                    instrument. No encoders; the panel maps the controls onto
 #                    them (docs/PICO_TEST_SYNTH.md).
-set(PICOFACE_BOARD "pico" CACHE STRING "Board variant: pico | rp2350b_plus_w | pico_test_synth")
+set(PICOFACE_BOARD "pico" CACHE STRING "Board variant: pico | rp2350b_plus_w | fruit_jam | pico_test_synth")
+set(PICOFACE_DAC_TLV320 0)
 set(PICOFACE_TOUCH_PANEL OFF)
 if(PICOFACE_BOARD STREQUAL "pico_test_synth")
     # The board's socket takes a Pico 2, and a Pico 2 has 4 MB. The profile
@@ -84,6 +88,12 @@ elseif(PICOFACE_BOARD STREQUAL "rp2350b_plus_w")
     set(PICOFACE_I2S_DATA_PIN 40)
     set(PICOFACE_I2S_CLOCK_PIN_BASE 41)
     set(PICOFACE_PIO_GPIO_BASE 16)
+elseif(PICOFACE_BOARD STREQUAL "fruit_jam")
+    set(PICO_BOARD "adafruit_fruit_jam")
+    set(PICOFACE_I2S_DATA_PIN 24)
+    set(PICOFACE_I2S_CLOCK_PIN_BASE 26)
+    set(PICOFACE_PIO_GPIO_BASE 0)
+    set(PICOFACE_DAC_TLV320 1)
 elseif(PICOFACE_BOARD STREQUAL "pico")
     if(NOT DEFINED PICO_BOARD)
         set(PICO_BOARD "sparkfun_promicro_rp2350")
@@ -92,7 +102,7 @@ elseif(PICOFACE_BOARD STREQUAL "pico")
     set(PICOFACE_I2S_CLOCK_PIN_BASE 27)
     set(PICOFACE_PIO_GPIO_BASE 0)
 else()
-    message(FATAL_ERROR "PICOFACE_BOARD must be 'pico', 'rp2350b_plus_w' or 'pico_test_synth' (got '${PICOFACE_BOARD}')")
+    message(FATAL_ERROR "PICOFACE_BOARD must be 'pico', 'rp2350b_plus_w', 'fruit_jam' or 'pico_test_synth' (got '${PICOFACE_BOARD}')")
 endif()
 
 # PICOFACE_BOOT_DIAG=ON builds a boot-diagnostic image: the display comes up
